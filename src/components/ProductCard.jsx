@@ -1,0 +1,57 @@
+import { useContext } from 'react'
+import { Link } from 'react-router-dom'
+import ProductImage from './ProductImage.jsx'
+import { QuickViewContext } from './quickViewContext.js'
+import { cart, wish, stockOf, qtyInCart, category } from '../lib/shop.js'
+import { useStored, EMPTY_LIST, EMPTY_OBJ } from '../lib/store.js'
+import { inr, stars } from '../lib/format.js'
+import { toast } from '../lib/toast.js'
+
+function QtyControl({ product }) {
+  useStored('cart', EMPTY_LIST)
+  const q = qtyInCart(product.id), max = stockOf(product)
+  if (max <= 0 && !q) return <span className="qc"><button className="btn sm" disabled>Out of stock</button></span>
+  const step = d => {
+    cart.set(product.id, 0, q + d)
+    if (q + d <= 0) toast('Removed from cart')
+  }
+  return (
+    <span className="qc">
+      {q ? (
+        <span className="step">
+          <button type="button" aria-label="Remove one" onClick={() => step(-1)}>−</button>
+          <b aria-live="polite">{q}</b>
+          <button type="button" aria-label="Add one" onClick={() => cart.add(product.id)} disabled={q >= max}>+</button>
+        </span>
+      ) : <button className="btn sm" onClick={() => cart.add(product.id)}>Add to cart</button>}
+    </span>
+  )
+}
+
+export default function ProductCard({ product: p }) {
+  const quickView = useContext(QuickViewContext)
+  const liked = useStored('wish', EMPTY_LIST).includes(p.id)
+  useStored('sold', EMPTY_OBJ)
+  const v = p.variants[0], off = v.mrp ? Math.round((v.mrp - v.p) / v.mrp * 100) : 0, left = stockOf(p)
+  return (
+    <article className="card">
+      <Link to={`/product/${p.id}`} className="img"><ProductImage product={p} /></Link>
+      <button type="button" className="qv-b" onClick={() => quickView(p)} aria-label={`Quick view of ${p.name}`}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+        Quick view
+      </button>
+      {left <= 0 ? <span className="few out">Sold out</span> : left <= 10 && <span className="few">Only {left} left</span>}
+      {off > 0 && <span className="badge">{off}% OFF</span>}
+      <button className={'wish' + (liked ? ' on' : '')} onClick={() => wish.toggle(p.id)} title="Add to wishlist" aria-label="Add to wishlist" aria-pressed={liked}>♥</button>
+      <div className="body">
+        <div className="meta">{category(p.cat)?.name}</div>
+        <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
+        <div className="stars">{stars(p.rating)} <span className="meta">({p.reviews})</span></div>
+        <div className="row">
+          <span className="price">{inr(v.p)}{v.mrp && <s>{inr(v.mrp)}</s>}</span>
+          <QtyControl product={p} />
+        </div>
+      </div>
+    </article>
+  )
+}
