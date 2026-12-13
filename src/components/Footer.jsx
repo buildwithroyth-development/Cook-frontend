@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CATS, DEF_CONTENT } from '../data/catalog.js'
 import { toast } from '../lib/toast.js'
+import { telHref } from '../lib/format.js'
+import Icon from './Icon.jsx'
 
 export default function Footer() {
   const [email, setEmail] = useState('')
@@ -16,7 +18,7 @@ export default function Footer() {
     <footer className="ftr">
       <div className="wrap">
         <div className="ftr-cta">
-          <h3>Bring the taste of <em>home</em> to your kitchen.</h3>
+          <h3>Manakka manakka, from our kitchen to yours.</h3>
           <form className="news" onSubmit={subscribe} noValidate>
             <input type="email" aria-label="Email" placeholder="Your email for offers" value={email} onChange={e => setEmail(e.target.value)} />
             <button className="btn alt">Subscribe</button>
@@ -29,7 +31,11 @@ export default function Footer() {
           <div>
             <h4>Policies</h4>
             <Link to="/policies#terms">Terms &amp; conditions</Link><Link to="/policies#privacy">Privacy policy</Link><Link to="/policies#shipping">Shipping &amp; delivery</Link><Link to="/policies#returns">Returns &amp; refunds</Link>
-            <p className="ct">📞 {contact.phone}<br />✉ {contact.email}<br />📍 {contact.address}</p>
+            <ul className="ct">
+              <li><Icon name="phone" size={18} /><a href={telHref(contact.phone)}>{contact.phone}</a></li>
+              <li><Icon name="mail" size={18} /><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+              <li><Icon name="pin" size={18} /><span>{contact.address}</span></li>
+            </ul>
           </div>
         </div>
       </div>

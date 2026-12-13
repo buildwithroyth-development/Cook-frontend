@@ -14,7 +14,7 @@ export default function Layout() {
       <Header />
       <main><Outlet /></main>
       <Footer />
-      {quick && <QuickView product={quick} onClose={close} />}
+      {quick && <QuickView key={quick.id} product={quick} onClose={close} />}
       <Toaster />
     </QuickViewContext.Provider>
   )

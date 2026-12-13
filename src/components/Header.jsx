@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from './Icon.jsx'
+import WhatsAppIcon from './WhatsAppIcon.jsx'
 import ProductImage from './ProductImage.jsx'
 import { DEF_CONTENT, LOGO } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
@@ -55,12 +56,26 @@ function SearchBox() {
   )
 }
 
+/* A short bump on the cart count, so it is clear that something was added. */
+function useBump(value) {
+  const ref = useRef(null)
+  const previous = useRef(value)
+  useEffect(() => {
+    const grew = value > previous.current
+    previous.current = value
+    if (!grew || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ref.current?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
+  }, [value])
+  return ref
+}
+
 export default function Header() {
   const { pathname, hash } = useLocation()
   const user = useStored('user', null)
   const count = useStored('cart', EMPTY_LIST).reduce((a, x) => a + x.q, 0)
   const wished = useStored('wish', EMPTY_LIST).length
   const { contact } = DEF_CONTENT
+  const badge = useBump(count)
   const account = user ? '/profile' : '/login'
   const isActive = to => {
     const [path, anchor] = to.split('?')[0].split('#')
@@ -70,8 +85,12 @@ export default function Header() {
 
   return (
     <>
-      {DEF_CONTENT.promoOn && <div className="promo">🚚 Free delivery above ₹499 · Cash on delivery available · Use code <b>WELCOME10</b> on your first order</div>}
-      <div className="callbar"><div className="wrap"><span>📞 Call to order: <a href={telHref(contact.phone)}>{contact.phone}</a></span></div></div>
+      <div className="topbar">
+        <div className="wrap">
+          {DEF_CONTENT.promoOn && <p>Free delivery above ₹499<span className="tb-long">. Use code <b>WELCOME10</b> on your first order.</span><span className="tb-short"> · Code <b>WELCOME10</b></span></p>}
+          <p>Call to order: <a href={telHref(contact.phone)}>{contact.phone}</a></p>
+        </div>
+      </div>
       <header className="hdr">
         <div className="wrap hdr-in">
           <Link className="logo" to="/">
@@ -82,7 +101,7 @@ export default function Header() {
           <div className="icons">
             <Link to={account} className="acct"><Icon name="user" /><span>{user ? user.name.split(' ')[0] : 'Login'}</span></Link>
             <Link to="/wishlist"><Icon name="heart" /><span>Wishlist</span><em>{wished || ''}</em></Link>
-            <Link to="/cart"><Icon name="bag" /><span>Cart</span><em>{count || ''}</em></Link>
+            <Link to="/cart"><Icon name="bag" /><span>Cart</span><em ref={badge}>{count || ''}</em></Link>
           </div>
         </div>
         <nav className="navl wrap" aria-label="Main">
@@ -92,7 +111,7 @@ export default function Header() {
       <nav className="tabbar" aria-label="Quick links">
         {tabs.map(([to, label, icon]) => <Link key={label} to={to} className={to.split('?')[0] === pathname ? 'on' : ''}><Icon name={icon} />{label}</Link>)}
       </nav>
-      <a className="wa" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Ask us on WhatsApp"><span>Ask us</span></a>
+      <a className="wa" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><WhatsAppIcon size={34} /></a>
     </>
   )
 }

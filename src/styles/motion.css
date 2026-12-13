@@ -1,0 +1,45 @@
+/* Motion: only where it shows that something happened. Browsing stays still. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+
+/* press feedback */
+.btn{transition:background-color .15s ease,transform .16s var(--ease-out)}
+.step button,.qty button,.card .wish,.opts button,.bnav button{transition:transform .12s var(--ease-out)}
+.step button:active:not(:disabled),.qty button:active:not(:disabled),.opts button:active,.bnav button:active{transform:scale(.92)}
+.card .wish:active{transform:scale(.88)}
+
+/* "Add to cart" turning into the quantity stepper */
+.card .step{transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+@starting-style{.card .step{opacity:0;transform:scale(.95)}}
+
+/* confirmation message drops in from the top edge, and leaves the same way */
+.toast{transform:translate(-50%,-14px);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.toast.show{transform:translate(-50%,0)}
+
+/* quick view */
+.qv-ov{transition:opacity .22s var(--ease-out)}
+.qv-ov:not(.on){pointer-events:none}
+.qv{transform:scale(.96);transition:transform .22s var(--ease-out)}
+.qv-ov.on .qv{transform:none}
+
+/* banner: the incoming slide's words rise in a moment after it arrives */
+.hero .sl .tx>div{transition:opacity .5s ease .25s,transform .6s var(--ease-out) .25s}
+.hero .sl:not(.on) .tx>div{opacity:0;transform:translateY(14px);transition-delay:0s}
+
+/* answers to questions */
+.faq details[open] p{animation:answer-in .2s var(--ease-out)}
+@keyframes answer-in{from{opacity:0;transform:translateY(-6px)}}
+
+/* gentler for people who ask for less motion: keep the fades, drop the movement */
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .btn,.step button,.qty button,.card .wish,.opts button,.bnav button,.wa{transition-property:background-color,opacity}
+ .btn:active:not(:disabled),.step button:active:not(:disabled),.qty button:active:not(:disabled),.opts button:active,.bnav button:active,.card .wish:active,.wa:active,.arch:hover .frame,.arch:active .frame{transform:none}
+ .card .step{transform:none;transition-property:opacity}
+ .toast,.toast.show{transform:translate(-50%,0);transition-property:opacity}
+ .qv{transform:none;transition:none}
+ .hero .track{transition:none}
+ .hero .sl .tx>div,.hero .sl:not(.on) .tx>div{transform:none;transition:opacity .3s ease}
+ .bnav .dt{transition:none}
+ .faq details[open] p{animation-name:answer-fade}
+}
+@keyframes answer-fade{from{opacity:0}}

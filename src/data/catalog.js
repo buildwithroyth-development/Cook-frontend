@@ -165,7 +165,9 @@ export const DEF_CONTENT={
   {on:true,eyebrow:'Quick & tasty · Millet mixes',h:'Healthy breakfasts, *ready in minutes*',p:'Ragi, kavuni, kodo and foxtail millet dosa mixes, health mixes and malts. Nutritious mornings without the long prep.',btn:'Explore mixes',link:'/shop?c=flour'},
   {on:true,eyebrow:'Combo packs · Better savings',h:'Curated combos, *made to save*',p:'Breakfast, health and masala combos picked by our kitchen. Add a whole pack to your cart in one tap, and use <b>WELCOME10</b> for 10% off your first order.',btn:'See combos',link:'#combos'}
  ],
- contact:{phone:'+91 90350 18089',whatsapp:'919035018089',email:'cwsmasala@gmail.com',address:'Kalyan Nagar, Bangalore 560043'},
+ contact:{phone:'+91 90350 18089',whatsapp:'919035018089',email:'cwsmasala@gmail.com',
+  address:'Babusapalya 2nd Cross, N-40 Mallappalout, Kalyan Nagar, Bangalore, Karnataka 560043',
+  addressLines:['Babusapalya 2nd Cross,','N-40 Mallappalout, Kalyan Nagar,','Bangalore, Karnataka 560043']},
  about:{sub:'Homestyle South Indian food, made with love',p1:'Cook with Sangeetha Masala began in a home kitchen in Bangalore with one idea: everyone should be able to taste traditional South Indian food without spending hours in the kitchen. Today we make instant dosa and idli mixes, fresh-ground masalas, podis, health mixes, malts and thokku in small batches.',p2:'Our recipes use natural ingredients, with no added colour and no preservatives. Millets such as ragi, kavuni, kodo and foxtail are at the heart of many of our mixes, so a quick breakfast is also a healthy one.'},
  faq:[
   {q:'How long does delivery take?',a:'Orders are processed in 2–3 business days and delivered in 3–5 working days depending on your location. Express delivery takes 1–2 working days.'},
