@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard.jsx'
 import Icon from '../components/Icon.jsx'
+import WhatsAppIcon from '../components/WhatsAppIcon.jsx'
 import Combos from '../components/Combos.jsx'
-import { CATS, PRODUCTS, DEF_CONTENT, TESTIMONIALS, LOGO } from '../data/catalog.js'
+import { PRODUCTS, DEF_CONTENT, TESTIMONIALS, LOGO } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
+import { CATEGORIES } from '../lib/categories.js'
 import { telHref } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
 
@@ -21,11 +23,6 @@ const TABS = [
   ['offer', 'Biggest savings', pick(PRODUCTS.filter(p => p.variants[0].mrp).sort((a, b) => discount(b) - discount(a)))],
 ].filter(t => t[2].length)
 
-/* every category, most-stocked first, so the fullest shelves lead */
-const countOf = c => PRODUCTS.filter(p => p.cat === c.slug).length
-const CATEGORIES = [...CATS].sort((a, b) => countOf(b) - countOf(a))
-const pictureOf = c => c.img || PRODUCTS.find(p => p.cat === c.slug && p.img)?.img
-
 /* drawn pan for categories that have no photo yet (Kitchenware) */
 const Pan = () => (
   <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -38,24 +35,22 @@ function Categories() {
     <section className="cats" aria-labelledby="cH">
       <div className="wrap">
         <div className="sec-h">
-          <div><h2 id="cH">What would you like to cook?</h2><p>Choose a category to see everything in it.</p></div>
+          <div><span className="kicker">Our shelves</span><h2 id="cH">What would you like to cook?</h2><p>Pick a shelf to see everything on it.</p></div>
           <Link className="more" to="/shop?c=all">See all {PRODUCTS.length} products</Link>
         </div>
-        <ul className="arches">
-          {CATEGORIES.map(c => {
-            const pic = pictureOf(c), n = countOf(c)
-            return (
-              <li key={c.slug}>
-                <Link className="arch" to={`/shop?c=${c.slug}`} style={{ '--c': c.color }}>
-                  {/* the whole photo or pack, never cropped */}
-                  <span className="frame">{pic ? <img src={IMG(pic)} alt="" loading="lazy" /> : <span className="pan"><Pan /></span>}</span>
-                  <b>{c.name}</b>
-                  <small>{n} product{n === 1 ? '' : 's'}</small>
-                  <span className="shop">Shop now <Icon name="arrow" size={16} /></span>
-                </Link>
-              </li>
-            )
-          })}
+        <ul className="shelves">
+          {CATEGORIES.map(c => (
+            <li key={c.slug}>
+              <Link className="bay" to={`/shop?c=${c.slug}`}>
+                {/* one of the category's own packs */}
+                <span className="packs" aria-hidden="true">
+                  {c.pack ? <img src={IMG(c.pack)} alt="" loading="lazy" /> : <span className="pan"><Pan /></span>}
+                </span>
+                <span className="plank" aria-hidden="true" />
+                <span className="ticket"><b>{c.name}</b><small>{c.count} product{c.count === 1 ? '' : 's'}</small></span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -100,7 +95,8 @@ function Hero() {
               role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${SLIDES.length}`} aria-hidden={k !== at} inert={k !== at}>
               <div className="ph"><img src={photo(name)} alt="" style={{ objectPosition: pos }} loading={k ? 'lazy' : 'eager'} /></div>
               <div className="tx"><div>
-                <Heading>{s.h.replaceAll('*', '')}</Heading>
+                {/* words between *stars* are the accent */}
+                <Heading>{s.h.split('*').map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}</Heading>
                 <p>{s.p.replace(/<\/?b>/g, '')}</p>
                 <div className="cta">
                   <Link className="btn" to={s.link}>{s.btn}</Link>
@@ -127,6 +123,14 @@ function Hero() {
   )
 }
 
+/* the four steps of an order, each one opening the page where it happens */
+const ORDER_STEPS = [
+  { icon: 'jar', title: 'Choose your items', text: <>Pick a category, then press <b>Add to cart</b>.</>, to: '/shop?c=all', go: 'Browse products' },
+  { icon: 'bag', title: 'Check your cart', text: 'Change quantities and add a coupon code if you have one.', to: '/cart', go: 'Open cart' },
+  { icon: 'pin', title: 'Give your address', text: 'Verify your mobile number and type where to deliver.', to: '/login', go: 'Log in' },
+  { icon: 'wallet', title: 'Pay your way', text: 'Cash on delivery, UPI or card, whichever suits you.', to: '/orders', go: 'Track my orders' },
+]
+
 export default function Home() {
   useTitle('')
   const [tab, setTab] = useState(TABS[0][0])
@@ -141,7 +145,7 @@ export default function Home() {
       <Categories />
 
       <section className="blk tint shop" aria-labelledby="pH"><div className="wrap">
-        <div className="head"><h2 id="pH">Our kitchen favourites</h2><p>Press <b>Add to cart</b>, then use <b>−</b> and <b>+</b> to change how many.</p></div>
+        <div className="head"><span className="kicker">Loved at home</span><h2 id="pH">Our kitchen favourites</h2><p>Press <b>Add to cart</b>, then use <b>−</b> and <b>+</b> to change how many.</p></div>
         <div className="ptabs" role="group" aria-label="Choose products to show">
           {TABS.map(([key, label]) => <button type="button" key={key} className={key === tab ? 'on' : ''} aria-pressed={key === tab} onClick={() => setTab(key)}>{label}</button>)}
         </div>
@@ -152,7 +156,7 @@ export default function Home() {
       </div></section>
 
       <section className="craft" aria-labelledby="crH"><div className="wrap">
-        <div className="ttl"><h2 id="crH">From our stone mortar to your kitchen</h2><p>The slow, traditional way, so every pack tastes like home.</p></div>
+        <div className="ttl"><span className="kicker">The old way</span><h2 id="crH">From our stone mortar to your kitchen</h2><p>The slow, traditional way, so every pack tastes like home.</p></div>
         <div className="cards">
           {[
             ['spice', 'Whole cinnamon, cardamom and star anise in a stone mortar', 'Hand-picked spices', 'We choose whole spices, dals and millets with care. Nothing artificial goes in.'],
@@ -172,6 +176,7 @@ export default function Home() {
       <section className="blk tint story" aria-labelledby="sH"><div className="wrap in">
         <div>
           
+          <span className="kicker">Manakka manakka</span>
           <h2 id="sH">Meet Sangeetha</h2>
           <p>{about.p1}</p><p>{about.p2}</p>
           <ul><li>Small-batch, freshly ground spices</li><li>Millet-rich instant mixes and health mixes</li><li>FSSAI licensed and GST registered</li></ul>
@@ -184,14 +189,26 @@ export default function Home() {
       </div></section>
 
       <section className="blk" aria-labelledby="hH"><div className="wrap">
-        <div className="ttl"><h2 id="hH">How to order</h2></div>
+        <div className="ttl"><span className="kicker">Four easy steps</span><h2 id="hH">How to order</h2></div>
         <ol className="steps">
-          <li><h3>Choose items</h3><p>Pick a category, then press <b>Add to cart</b>.</p></li>
-          <li><h3>Open your cart</h3><p>Press <b>Cart</b> at the top. Add a coupon code if you have one.</p></li>
-          <li><h3>Your details</h3><p>Verify your mobile number and type your address.</p></li>
-          <li><h3>Pay your way</h3><p>Cash on delivery, UPI or card. Track it in <b>My orders</b>.</p></li>
+          {ORDER_STEPS.map((step, i) => (
+            <li key={step.title}>
+              <Link to={step.to}>
+                <span className="dot"><Icon name={step.icon} size={30} /><i aria-hidden="true">{i + 1}</i></span>
+                <span className="what">
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                  <span className="go">{step.go} <Icon name="arrow" size={16} /></span>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ol>
-        <p style={{ textAlign: 'center', margin: '20px auto 0' }}>Prefer to talk? Call <a href={telHref(contact.phone)} style={{ color: 'var(--green)', fontWeight: 700, textDecoration: 'underline' }}>{contact.phone}</a> and we will take your order on the phone.</p>
+        <div className="byphone">
+          <p><b>Rather talk to us?</b> We will take your order on the phone.</p>
+          <a className="btn" href={telHref(contact.phone)}><Icon name="phone" size={18} /> Call {contact.phone}</a>
+          <a className="btn ghost" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={20} /> WhatsApp</a>
+        </div>
       </div></section>
 
       <section className="blk tint faq" aria-labelledby="fH"><div className="wrap faqw">

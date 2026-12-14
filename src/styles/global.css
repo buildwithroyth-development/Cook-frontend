@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Young+Serif&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..600&display=swap');
 /* Cook with Sangeetha — simple, large-text storefront (Amutham-style layout) */
 :root{color-scheme:light;
  --bg:#FFFFFF;--beige:#FDF3DC;--ink:#231A16;--soft:#55483F;--line:#E9DDC2;
@@ -105,20 +105,8 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 
 /* ===== product card ===== */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
-.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card .img{display:flex;align-items:center;justify-content:center;height:230px;background:var(--beige);padding:14px}
-.card .img img{max-height:100%;width:auto;max-width:100%;border-radius:8px}
-.card .badge{position:absolute;left:12px;top:12px;background:var(--gold);color:var(--ink);font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:8px}
-.card .few{position:absolute;left:12px;top:46px;background:var(--red);color:#fff;font-weight:600;font-size:.72rem;padding:3px 10px;border-radius:8px}
-.card .wish{position:absolute;right:10px;top:10px;width:42px;height:42px;border-radius:50%;background:#fff;color:#C9BBA8;font-size:1.4rem;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.card .wish.on{color:var(--red)}
-.qv-b{position:absolute;left:50%;top:206px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.75rem;font-weight:600;color:var(--green2);min-height:36px}
-.card .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card h3{font-family:var(--serif);font-weight:400;font-size:1.2rem}
-.card h3 a:hover{color:var(--green)}
 .stars{color:#D69B14;font-size:.9rem;letter-spacing:1px}
 .stars .meta{letter-spacing:0}
-.card .row{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:auto;padding-top:6px}
 .price{font-size:1.35rem;font-weight:700;color:var(--green2)}
 .price s,.bigprice s{font-size:.8rem;font-weight:400;color:var(--soft);margin-left:8px}
 .qc .btn{width:100%;min-height:46px}
@@ -250,27 +238,8 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .faq details p{padding:0 4px 18px;color:var(--soft)}
 
 /* ===== footer ===== */
-.ftr{background:var(--green2);color:#F3EAE6;margin-top:30px;font-size:.92rem}
-.ftr-cta{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:36px 0;border-bottom:1px solid rgba(255,255,255,.18)}
-.ftr-cta h3{font-family:var(--serif);font-weight:400;font-size:1.6rem;color:#fff}
-.ftr-cta h3 em{color:var(--gold);font-style:normal}
-.news{display:flex;gap:8px;flex-wrap:wrap}
-.news input{width:280px;border-color:transparent}
-.ftr-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:28px;padding:34px 0}
-.ftr h4{color:var(--gold);font-size:1rem;margin-bottom:12px}
-.ftr-top a{display:flex;align-items:center;min-height:40px;color:#fff;text-decoration:underline;text-underline-offset:3px}
-.ftr-brand p{max-width:34ch}
-.ftr .ct{margin-top:12px;line-height:1.8}
-.ftr-mark{display:none}
-.ftr>small{display:block;text-align:center;font-size:.78rem;color:#D4C3BD;padding:16px 20px 26px;border-top:1px solid rgba(255,255,255,.18)}
-@media(max-width:860px){.ftr-top{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.ftr-top{grid-template-columns:1fr}.news input{width:100%}}
 
 /* ===== photo touches ===== */
-.ftr-cta{position:relative;margin-top:-1px;border-bottom:0;padding:40px clamp(22px,4vw,44px);border-radius:0 0 22px 22px;background:linear-gradient(90deg,#1B1512 0,rgba(20,13,8,.9) 45%,rgba(20,13,8,.35) 100%),var(--img-grind) center 60%/cover}
-.ftr{padding-top:0}
-.ftr>.wrap{padding-top:0}
-.ftr-top{border-top:0}
 
 /* search suggestions */
 .hsearch{position:relative}
@@ -288,7 +257,6 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .icons a{font-size:.72rem}
 .price{font-size:1.2rem}
 .bigprice{font-size:1.75rem}
-.card .badge{font-size:.7rem;letter-spacing:.03em}
 .meta{font-size:.8rem}
 .crumb{font-size:.82rem}
 /* policy tabs are links, styled like the tab buttons */
@@ -371,10 +339,6 @@ a.ct-card:hover{border-color:var(--green);box-shadow:0 8px 22px rgba(80,40,10,.1
 @media(max-width:960px){.ct-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.ct-cards{grid-template-columns:1fr}.contact{border-radius:18px;margin-left:-8px;margin-right:-8px}}
 /* footer contact list with icons */
-.ftr .ct{list-style:none;margin-top:16px;display:grid;gap:10px;line-height:1.45}
-.ftr .ct li{display:flex;gap:10px;align-items:flex-start}
-.ftr .ct .ico{flex:none;margin-top:2px;color:var(--gold)}
-.ftr .ct a{display:inline;min-height:0;color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 /* ===== easier to use: layout pass ===== */
 /* promo text: long on wide screens, short on phones */
@@ -414,25 +378,6 @@ a.ct-card:hover{border-color:var(--green);box-shadow:0 8px 22px rgba(80,40,10,.1
  .tb-r select{width:100%;min-width:0}
 }
 
-/* phones: two compact product cards per row instead of one tall card */
-@media(max-width:600px){
- .grid{grid-template-columns:1fr 1fr;gap:12px}
- .grid .card .img{height:150px;padding:8px}
- .grid .card .body{padding:10px 10px 12px;gap:4px}
- .grid .card h3{font-size:1rem;line-height:1.25}
- .grid .card .meta{font-size:.75rem}
- .grid .card .stars{font-size:.78rem;letter-spacing:0}
- .grid .card .price{font-size:1.1rem}
- .grid .card .price s{display:block;margin:0;font-size:.75rem}
- .grid .card .row{gap:8px;padding-top:4px}
- .grid .card .btn.sm{min-height:44px;padding:6px 8px;font-size:.85rem}
- .grid .card .step{min-height:44px}
- .grid .card .step button{width:42px;height:44px}
- .grid .card .badge{left:8px;top:8px;font-size:.66rem;padding:3px 7px}
- .grid .card .few{left:8px;top:36px;font-size:.66rem;padding:2px 7px}
- .grid .card .wish{right:6px;top:6px;width:38px;height:38px;font-size:1.2rem}
- .grid .qv-b{display:none}
-}
 
 /* product page: tabs stay on one line and scroll sideways */
 @media(max-width:600px){
@@ -440,11 +385,6 @@ a.ct-card:hover{border-color:var(--green);box-shadow:0 8px 22px rgba(80,40,10,.1
  .tabs button,.tabs a{flex:none;padding:0 16px}
 }
 
-/* footer: two columns of links on phones instead of one long list */
-@media(max-width:520px){
- .ftr-top{grid-template-columns:1fr 1fr;gap:24px 16px}
- .ftr-top>div:first-child,.ftr-top>div:last-child{grid-column:1/-1}
-}
 
 /* ===== shop page banner (matches the reference design) ===== */
 .cat-hero{position:relative;border-radius:22px;overflow:hidden;padding:46px clamp(22px,4vw,44px);margin:12px 0 26px;background:#1B1512 var(--img-spice) right 8% center/auto 100% no-repeat;color:#FFF8EC}
@@ -458,3 +398,10 @@ a.ct-card:hover{border-color:var(--green);box-shadow:0 8px 22px rgba(80,40,10,.1
  .cat-hero{padding:30px 22px;background-size:auto 60%;background-position:right bottom}
  .cat-hero::before{background:linear-gradient(90deg,#1B1512 40%,rgba(20,13,8,.5))}
 }
+
+/* prices and counts keep their width as the digits change */
+.price,.step b,.icons em,.qv-p,.qv-sz b,.qv-add,.bigprice,.sum{font-variant-numeric:tabular-nums}
+/* the page stays put while quick view is open */
+html{scrollbar-gutter:stable}
+html:has(.qv-ov){overflow:hidden}
+.qv{overscroll-behavior:contain}

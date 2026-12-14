@@ -1,0 +1,63 @@
+/* Product card: the pack stands on a ledge of the same wood as the category shelves. */
+.pc{position:relative;display:flex;flex-direction:column;background:#FFFDF8;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.pc-top{position:relative;height:236px;background:radial-gradient(circle at 50% 60%,#FFF9EC 0,var(--beige) 78%)}
+.pc-img{position:absolute;inset:18px 14px 0;display:block}
+.pc-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 6px rgba(50,22,4,.38));transition:translate .2s var(--ease-out)}
+.pc-ledge{position:relative;z-index:1;display:block;height:12px;background:linear-gradient(#E0A864 0 3px,#A9662F 3px,#7C4420);box-shadow:0 8px 10px -6px rgba(70,35,8,.5)}
+.pc .wish{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#BCA98F;font-size:1.3rem;line-height:1;box-shadow:0 2px 8px rgba(70,35,8,.18);transition:color .15s ease,scale .14s var(--ease-out)}
+.pc .wish.on{color:var(--red)}
+.pc .wish:active{scale:.9}
+.pc-few{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font-weight:700;font-size:.72rem;padding:3px 9px;border-radius:6px}
+.pc-qv{position:absolute;left:50%;bottom:12px;translate:-50% 0;z-index:2;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:999px;background:#fff;color:var(--green2);font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(50,22,4,.5)}
+.pc-qv:active{scale:.97}
+
+.pc-body{display:flex;flex-direction:column;flex:1;gap:4px;padding:16px 16px 16px}
+.pc-cat{font-size:.78rem;color:var(--soft)}
+.pc h3{font-family:var(--serif);font-weight:600;font-size:1.12rem;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pc-rate{display:flex;align-items:center;gap:5px;font-size:.84rem;font-weight:700}
+.pc-rate i{font-style:normal;color:#D69B14;font-size:.95rem}
+.pc-rate small{font-size:.8rem;font-weight:400;color:var(--soft)}
+.pc-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:auto;padding:8px 0 10px;font-variant-numeric:tabular-nums}
+.pc-price b{font-family:var(--serif);font-size:1.45rem;line-height:1;color:var(--green2)}
+.pc-price s{font-size:.85rem;color:var(--soft)}
+.pc-price em{margin-left:auto;font-style:normal;font-size:.75rem;font-weight:800;color:#3F5E10;background:#E9F1D4;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.pc-body>.qc,.pc-body>.btn{width:100%}
+.pc .qc{display:block}
+.pc .step{transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+@starting-style{.pc .step{opacity:0;transform:scale(.95)}}
+.pc .rm{align-self:center;margin-top:4px}
+
+@media(hover:hover){
+ .pc:hover{border-color:var(--gold);box-shadow:0 18px 32px -20px rgba(80,45,10,.55)}
+ .pc:hover .pc-img img{translate:0 -5px}
+ .pc h3 a:hover{color:var(--green)}
+ /* Quick view waits for the mouse, so it does not sit on the pack; keyboard focus shows it too */
+ .pc-qv{opacity:0;translate:-50% 6px;transition:opacity .16s var(--ease-out),translate .16s var(--ease-out),scale .14s var(--ease-out)}
+ .pc:hover .pc-qv,.pc-qv:focus-visible{opacity:1;translate:-50% 0}
+}
+/* no mouse: a small round eye under the heart */
+@media(hover:none){
+ .pc-qv{left:auto;right:10px;top:58px;bottom:auto;translate:none;width:40px;height:40px;padding:0;justify-content:center}
+ .pc-qv span{display:none}
+}
+@media(max-width:600px){
+ .grid{grid-template-columns:1fr 1fr;gap:12px}
+ .pc-top{height:172px}
+ .pc-img{inset:14px 8px 0}
+ .pc-qv{display:none}
+ .pc .wish{right:6px;top:6px;width:36px;height:36px;font-size:1.15rem}
+ .pc-few{left:6px;top:6px;font-size:.66rem;padding:2px 7px}
+ .pc-body{padding:12px 10px 10px}
+ .pc h3{font-size:1rem}
+ .pc-price b{font-size:1.2rem}
+ .pc-price em{margin-left:0;flex-basis:100%;width:fit-content;background:none;padding:0}
+ .pc .btn.sm{min-height:44px;padding:6px 8px;font-size:.85rem}
+ .pc .step{min-height:44px}
+ .pc .step button{width:42px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .pc-img img,.pc .wish{transition-property:color}
+ .pc:hover .pc-img img{translate:none}
+ .pc .step{transform:none;transition-property:opacity}
+ .pc .wish:active,.pc-qv:active{scale:none}
+}
