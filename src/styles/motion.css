@@ -10,6 +10,7 @@
 .icons a,.navl a,.hsearch button,.sg-all,.qv-x,.qv-sz button,.chip,.ptabs button,.filter-toggle{transition:scale .14s var(--ease-out),background-color .15s ease,border-color .15s ease}
 .icons a:active,.navl a:active,.hsearch button:active,.sg-all:active,.qv-x:active,.qv-sz button:active:not(:disabled),.chip:active,.ptabs button:active,.filter-toggle:active{scale:.96}
 .tabbar svg,.chipbar i{transition:scale .14s var(--ease-out),box-shadow .15s ease}
+.chipbar i{transition:scale .5s var(--ease-out),box-shadow .15s ease}
 .tabbar a:active svg,.chipbar a:active i{scale:.92}
 /* the press is shown by the element itself, so drop the phone's grey flash; no double-tap zoom on quick taps */
 a,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -46,3 +47,4 @@ a,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulati
  .faq details[open] p{animation-name:answer-fade}
 }
 @keyframes answer-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.chipbar i:hover{scale:none}}

@@ -13,7 +13,8 @@ export const CATS=[
  {slug:'veg-masala',name:'Veg Masala',icon:'🥘',color:'#c26a12',img:'STORE_536/categories/GaramMasalaVegetableCurry3_1739446502929_S536.jpg'},
  {slug:'kitchenware',name:'Kitchenware',icon:'🍳',color:'#4a6a7a',img:''}
 ];
-/* category, name, sale price, MRP (or null), image file in STORE_536/products/ */
+/* category, name, sale price, MRP (or null), image file in STORE_536/products/,
+   and optionally a second image file, shown when the mouse is over the card */
 export const RAW=[
 ['instant-mix','Bajji Bonda Mix',150,180,'Untitled_design_28_1727085211328_S536.jpg'],
 ['instant-mix','High Protein Dosa Mix',200,400,'Untitled_design_3_1754462218017.webp'],
@@ -130,7 +131,7 @@ export const PRODUCTS=RAW.map((r,i)=>{
  if(/millet|ragi|kavuni|kodo|thinai|saamai|kambu|barnyard|cholam|kollu/i.test(nm))tags.push('Millet');
  if(/protein|adai|nuts/i.test(nm))tags.push('Protein');
  if(r[0]==='non-veg-masala')tags.push('Non-veg masala');
- return {id:i+1,name:nm,cat:r[0],emoji:cat.icon,color:cat.color,img:r[4]?'STORE_536/products/'+r[4]:'',tags,variants:v,
+ return {id:i+1,name:nm,cat:r[0],emoji:cat.icon,color:cat.color,img:r[4]?'STORE_536/products/'+r[4]:'',img2:r[5]?'STORE_536/products/'+r[5]:'',tags,variants:v,
   desc:n[0],ingredients:n[1],shelf:n[2],rating:(4+((i*7)%10)/10).toFixed(1),reviews:8+(i*13)%90,
   off:mrp?Math.round((mrp-price)/mrp*100):0,badge:'',trending:false,stock:v.map((x,k)=>18+((i*5+k*9)%62))};
 });

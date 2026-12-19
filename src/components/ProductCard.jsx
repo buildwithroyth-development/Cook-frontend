@@ -1,6 +1,7 @@
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from './ProductImage.jsx'
+import { IMG, backImage } from '../lib/images.js'
 import { QuickViewContext } from './quickViewContext.js'
 import { cart, wish, stockOf, qtyInCart, category } from '../lib/shop.js'
 import { useStored, EMPTY_LIST, EMPTY_OBJ } from '../lib/store.js'
@@ -28,6 +29,13 @@ function QtyControl({ product }) {
   )
 }
 
+/* The image that replaces the pack while the mouse is over the card. */
+function HoverImage({ product: p }) {
+  const [failed, setFailed] = useState(null)
+  const src = p.img2 && failed !== p.id ? IMG(p.img2) : backImage(p)
+  return <img className="pc-alt" loading="lazy" alt="" aria-hidden="true" src={src} onError={() => setFailed(p.id)} />
+}
+
 export default function ProductCard({ product: p }) {
   const quickView = useContext(QuickViewContext)
   const liked = useStored('wish', EMPTY_LIST).includes(p.id)
@@ -36,7 +44,7 @@ export default function ProductCard({ product: p }) {
   return (
     <article className="pc">
       <div className="pc-top">
-        <Link to={`/product/${p.id}`} className="pc-img"><ProductImage product={p} /></Link>
+        <Link to={`/product/${p.id}`} className="pc-img"><ProductImage product={p} /><HoverImage product={p} /></Link>
         {left <= 10 && <span className="pc-few">{left <= 0 ? 'Sold out' : `Only ${left} left`}</span>}
         <button type="button" className={'wish' + (liked ? ' on' : '')} onClick={() => wish.toggle(p.id)} title="Add to wishlist" aria-label={`Add ${p.name} to wishlist`} aria-pressed={liked}>♥</button>
         <button type="button" className="pc-qv" onClick={() => quickView(p)} aria-label={`Quick view of ${p.name}`}>
