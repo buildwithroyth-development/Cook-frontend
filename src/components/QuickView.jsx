@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from './ProductImage.jsx'
 import { cart, stockOf, category } from '../lib/shop.js'
@@ -10,6 +10,11 @@ export default function QuickView({ product: p, onClose }) {
   const [on, setOn] = useState(false)
   const x = p.variants[v], stock = stockOf(p, v), q = Math.min(qty, Math.max(1, stock))
 
+  // pointer closes fade out; the Escape key closes at once
+  const timer = useRef()
+  const close = () => { setOn(false); timer.current = setTimeout(onClose, 220) }
+  useEffect(() => () => clearTimeout(timer.current), [])
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => setOn(true))
     const esc = e => { if (e.key === 'Escape') onClose() }
@@ -18,9 +23,9 @@ export default function QuickView({ product: p, onClose }) {
   }, [onClose])
 
   return (
-    <div className={'qv-ov' + (on ? ' on' : '')} role="dialog" aria-modal="true" aria-label={p.name} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={'qv-ov' + (on ? ' on' : '')} role="dialog" aria-modal="true" aria-label={p.name} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div className="qv">
-        <button type="button" className="qv-x" aria-label="Close" onClick={onClose}>✕</button>
+        <button type="button" className="qv-x" aria-label="Close" onClick={close}>✕</button>
         <div className="qv-img"><ProductImage product={p} /></div>
         <div className="qv-t">
           <small>{category(p.cat)?.name}</small>
@@ -40,7 +45,7 @@ export default function QuickView({ product: p, onClose }) {
               <b>{q}</b>
               <button type="button" aria-label="Add one" onClick={() => setQty(q + 1)} disabled={q >= stock}>+</button>
             </span>
-            <button type="button" className="btn qv-add" disabled={stock <= 0} onClick={() => { cart.add(p.id, v, q); onClose() }}>Add {q} to cart · {inr(x.p * q)}</button>
+            <button type="button" className="btn qv-add" disabled={stock <= 0} onClick={() => { cart.add(p.id, v, q); close() }}>Add {q} to cart · {inr(x.p * q)}</button>
           </div>
           <Link className="qv-more" to={`/product/${p.id}`} onClick={onClose}>See full details, ingredients and reviews</Link>
         </div>

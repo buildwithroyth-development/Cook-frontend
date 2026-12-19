@@ -68,7 +68,7 @@ export default function Checkout() {
     const order = {
       id: newOrderId(), date: today(), status: 'Pending', name: f.name, phone: user?.phone || phone, email: f.email,
       addr: `${f.line}, ${f.city}, ${f.state} ${f.pin}`, pay, express,
-      items: t.L.map(x => ({ id: x.id, v: x.v, q: x.q })), total: t.total, ship: t.ship, disc: t.disc, coupon: t.coupon,
+      items: t.L.map(x => ({ id: x.id, v: x.v, q: x.q, price: x.price })), total: t.total, ship: t.ship, disc: t.disc, coupon: t.coupon,
     }
     if (pay === 'COD') {
       finalizeOrder({ ...order, status: 'Confirmed' })
@@ -85,7 +85,7 @@ export default function Checkout() {
       <div className="two">
         <div>
           <div className="box">
-            <h3>1. Contact</h3>
+            <h3><span className="stepno">1</span>Contact</h3>
             {user ? <p>Logged in as <b>{user.name}</b> (+91 {user.phone}) ✓</p> : (
               <>
                 <p style={{ color: 'var(--mute)', marginBottom: 10 }}>Checking out as guest. <Link to="/login?next=/checkout" style={{ color: 'var(--maroon)', fontWeight: 600 }}>Login instead</Link></p>
@@ -105,7 +105,7 @@ export default function Checkout() {
           </div>
 
           <div className="box">
-            <h3>2. Delivery address</h3>
+            <h3><span className="stepno">2</span>Delivery address</h3>
             {saved.length > 0 && (
               <div style={{ marginBottom: 10 }}>
                 <label className="l" htmlFor="sv">Use a saved address</label>
@@ -123,13 +123,13 @@ export default function Checkout() {
           </div>
 
           <div className="box">
-            <h3>3. Delivery option</h3>
+            <h3><span className="stepno">3</span>Delivery option</h3>
             <Option name="d" checked={!express} onChange={() => setExpress(false)} title="Standard delivery" note={`3–5 working days · ${t.sub >= FREE_ABOVE ? 'Free' : '₹50'}`} />
             <Option name="d" checked={express} onChange={() => setExpress(true)} title="Express delivery" note={`1–2 working days · extra ₹${EXPRESS_FEE}`} />
           </div>
 
           <div className="box">
-            <h3>4. Payment method</h3>
+            <h3><span className="stepno">4</span>Payment method</h3>
             {PAYMENTS.map(([key, title, note]) => <Option key={key} name="p" checked={pay === key} onChange={() => setPay(key)} title={title} note={note} />)}
           </div>
         </div>

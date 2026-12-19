@@ -13,7 +13,8 @@ export const CATS=[
  {slug:'veg-masala',name:'Veg Masala',icon:'🥘',color:'#c26a12',img:'STORE_536/categories/GaramMasalaVegetableCurry3_1739446502929_S536.jpg'},
  {slug:'kitchenware',name:'Kitchenware',icon:'🍳',color:'#4a6a7a',img:''}
 ];
-/* category, name, sale price, MRP (or null), image file in STORE_536/products/ */
+/* category, name, sale price, MRP (or null), image file in STORE_536/products/,
+   and optionally a second image file, shown when the mouse is over the card */
 export const RAW=[
 ['instant-mix','Bajji Bonda Mix',150,180,'Untitled_design_28_1727085211328_S536.jpg'],
 ['instant-mix','High Protein Dosa Mix',200,400,'Untitled_design_3_1754462218017.webp'],
@@ -130,7 +131,7 @@ export const PRODUCTS=RAW.map((r,i)=>{
  if(/millet|ragi|kavuni|kodo|thinai|saamai|kambu|barnyard|cholam|kollu/i.test(nm))tags.push('Millet');
  if(/protein|adai|nuts/i.test(nm))tags.push('Protein');
  if(r[0]==='non-veg-masala')tags.push('Non-veg masala');
- return {id:i+1,name:nm,cat:r[0],emoji:cat.icon,color:cat.color,img:r[4]?'STORE_536/products/'+r[4]:'',tags,variants:v,
+ return {id:i+1,name:nm,cat:r[0],emoji:cat.icon,color:cat.color,img:r[4]?'STORE_536/products/'+r[4]:'',img2:r[5]?'STORE_536/products/'+r[5]:'',tags,variants:v,
   desc:n[0],ingredients:n[1],shelf:n[2],rating:(4+((i*7)%10)/10).toFixed(1),reviews:8+(i*13)%90,
   off:mrp?Math.round((mrp-price)/mrp*100):0,badge:'',trending:false,stock:v.map((x,k)=>18+((i*5+k*9)%62))};
 });
@@ -165,7 +166,9 @@ export const DEF_CONTENT={
   {on:true,eyebrow:'Quick & tasty · Millet mixes',h:'Healthy breakfasts, *ready in minutes*',p:'Ragi, kavuni, kodo and foxtail millet dosa mixes, health mixes and malts. Nutritious mornings without the long prep.',btn:'Explore mixes',link:'/shop?c=flour'},
   {on:true,eyebrow:'Combo packs · Better savings',h:'Curated combos, *made to save*',p:'Breakfast, health and masala combos picked by our kitchen. Add a whole pack to your cart in one tap, and use <b>WELCOME10</b> for 10% off your first order.',btn:'See combos',link:'#combos'}
  ],
- contact:{phone:'+91 90350 18089',whatsapp:'919035018089',email:'cwsmasala@gmail.com',address:'Kalyan Nagar, Bangalore 560043'},
+ contact:{phone:'+91 90350 18089',whatsapp:'919035018089',email:'cwsmasala@gmail.com',
+  address:'Babusapalya 2nd Cross, N-40 Mallappalout, Kalyan Nagar, Bangalore, Karnataka 560043',
+  addressLines:['Babusapalya 2nd Cross,','N-40 Mallappalout, Kalyan Nagar,','Bangalore, Karnataka 560043']},
  about:{sub:'Homestyle South Indian food, made with love',p1:'Cook with Sangeetha Masala began in a home kitchen in Bangalore with one idea: everyone should be able to taste traditional South Indian food without spending hours in the kitchen. Today we make instant dosa and idli mixes, fresh-ground masalas, podis, health mixes, malts and thokku in small batches.',p2:'Our recipes use natural ingredients, with no added colour and no preservatives. Millets such as ragi, kavuni, kodo and foxtail are at the heart of many of our mixes, so a quick breakfast is also a healthy one.'},
  faq:[
   {q:'How long does delivery take?',a:'Orders are processed in 2–3 business days and delivered in 3–5 working days depending on your location. Express delivery takes 1–2 working days.'},

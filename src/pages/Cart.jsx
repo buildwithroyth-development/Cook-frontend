@@ -6,6 +6,10 @@ import { cart, totals, activeCoupons, applyCoupon, FREE_ABOVE } from '../lib/sho
 import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
+import ProductCard from '../components/ProductCard.jsx'
+import { PRODUCTS } from '../data/catalog.js'
+
+const POPULAR = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 4)
 
 export default function Cart() {
   useTitle('Cart')
@@ -18,7 +22,11 @@ export default function Cart() {
     <div className="wrap">
       <div className="page-h"><h1>Your cart</h1></div>
       {!t.L.length ? (
-        <div className="empty" style={{ marginBottom: 30 }}><h3>Your cart is empty</h3><p>Add some tasty masalas and mixes.</p><Link className="btn" style={{ marginTop: 14 }} to="/shop?c=all">Start shopping</Link></div>
+        <>
+          <div className="empty" style={{ marginBottom: 30 }}><h3>Your cart is empty</h3><p>Add some tasty masalas and mixes.</p><Link className="btn" style={{ marginTop: 14 }} to="/shop?c=all">Start shopping</Link></div>
+          <div className="sec-h"><h2>Popular right now</h2><Link className="more" to="/shop?c=all">See all products</Link></div>
+          <div className="grid" style={{ paddingBottom: 30 }}>{POPULAR.map(p => <ProductCard key={p.id} product={p} />)}</div>
+        </>
       ) : (
         <div className="two">
           <div className="box">

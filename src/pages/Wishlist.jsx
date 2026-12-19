@@ -18,17 +18,16 @@ export default function Wishlist() {
         ) : (
           <div className="grid">
             {items.map(p => (
-              <div className="card" key={p.id}>
-                <Link to={`/product/${p.id}`} className="img"><ProductImage product={p} /></Link>
-                <div className="body">
-                  <h3>{p.name}</h3>
-                  <div className="price">{inr(p.variants[0].p)} <span className="meta">· {p.variants[0].w}</span></div>
-                  <div className="row">
-                    <button className="btn sm" onClick={() => move(p.id)}>Move to cart</button>
-                    <button className="rm" onClick={() => wish.remove(p.id)}>Remove</button>
-                  </div>
+              <article className="pc" key={p.id}>
+                <div className="pc-top"><Link to={`/product/${p.id}`} className="pc-img"><ProductImage product={p} /></Link></div>
+                <span className="pc-ledge" aria-hidden="true" />
+                <div className="pc-body">
+                  <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
+                  <p className="pc-price"><b>{inr(p.variants[0].p)}</b><span className="meta">{p.variants[0].w}</span></p>
+                  <button className="btn sm" onClick={() => move(p.id)}>Move to cart</button>
+                  <button className="rm" onClick={() => wish.remove(p.id)}>Remove</button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
