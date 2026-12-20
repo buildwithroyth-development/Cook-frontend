@@ -1,8 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import Icon from '../components/Icon.jsx'
+import { LOGO } from '../data/catalog.js'
+import { IMG } from '../lib/images.js'
 import { get, set, EMPTY_OBJ } from '../lib/store.js'
 import { toast } from '../lib/toast.js'
 import useTitle from '../lib/useTitle.js'
+
+const PERKS = ['Save your delivery address', 'Simple payment at checkout', 'Faster checkout next time']
 
 export default function Login() {
   useTitle('Login')
@@ -41,36 +46,48 @@ export default function Login() {
 
   return (
     <div className="wrap">
-      <div className="otp-wrap box">
-        {step === 1 && (
-          <form onSubmit={send}>
-            <h3>Login or sign up</h3>
-            <p style={{ color: 'var(--mute)', marginBottom: 14 }}>Enter your mobile number. We will send a one-time password (OTP).</p>
-            <label className="l" htmlFor="ph">Mobile number</label>
-            <div style={{ display: 'flex', gap: 8 }}><input style={{ width: 70 }} value="+91" disabled /><input id="ph" maxLength="10" inputMode="numeric" placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value.trim())} /></div>
-            <button className="btn block" style={{ marginTop: 14 }}>Send OTP</button>
-            <p style={{ textAlign: 'center', margin: '14px auto 6px', color: 'var(--mute)' }}>or</p>
-            <Link className="btn ghost block" to="/checkout">Continue as guest</Link>
-            <p className="demo">Demo: any 10-digit number works. The OTP is <b>123456</b>.</p>
-          </form>
-        )}
-        {step === 2 && (
-          <form onSubmit={verify}>
-            <h3>Enter OTP</h3>
-            <p style={{ color: 'var(--mute)', marginBottom: 14 }}>We sent a 6-digit code to +91 {phone}. <button type="button" className="lnk" onClick={() => setStep(1)}>Change</button></p>
-            <input aria-label="OTP" maxLength="6" inputMode="numeric" placeholder="······" style={{ letterSpacing: '.5em', textAlign: 'center', fontSize: '1.4rem' }} value={otp} onChange={e => setOtp(e.target.value)} />
-            <button className="btn block" style={{ marginTop: 14 }}>Verify and continue</button>
-            <p className="demo">Demo OTP: <b>123456</b></p>
-          </form>
-        )}
-        {step === 3 && (
-          <form onSubmit={finish}>
-            <h3>Welcome! Tell us your name</h3>
-            <input placeholder="Full name" aria-label="Full name" style={{ margin: '10px 0' }} value={name} onChange={e => setName(e.target.value)} />
-            <input placeholder="Email (optional)" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)} />
-            <button className="btn block" style={{ marginTop: 14 }}>Create account</button>
-          </form>
-        )}
+      <div className="auth">
+        <aside className="auth-side">
+          <img src={IMG(LOGO)} alt="" />
+          <span className="kicker">Welcome</span>
+          <h2>Homemade masalas, from our kitchen to yours.</h2>
+          <ul>{PERKS.map(p => <li key={p}><Icon name="check" size={18} />{p}</li>)}</ul>
+        </aside>
+        <div className="auth-form">
+          <p className="auth-step">Step {step} of 3</p>
+          {step === 1 && (
+            <form onSubmit={send}>
+              <h1>Login or sign up</h1>
+              <p className="lead">Enter your mobile number. We will send a one-time password (OTP).</p>
+              <label className="l" htmlFor="ph">Mobile number</label>
+              <div className="phone"><span>+91</span><input id="ph" maxLength="10" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value.trim())} /></div>
+              <button className="btn block">Send OTP</button>
+              <p className="or"><span>or</span></p>
+              <Link className="btn ghost block" to="/checkout">Continue as guest</Link>
+              <p className="demo">Demo: any 10-digit number works. The OTP is <b>123456</b>.</p>
+            </form>
+          )}
+          {step === 2 && (
+            <form onSubmit={verify}>
+              <h1>Enter OTP</h1>
+              <p className="lead">We sent a 6-digit code to +91 {phone}. <button type="button" className="lnk" onClick={() => setStep(1)}>Change</button></p>
+              <input className="otp" aria-label="OTP" maxLength="6" inputMode="numeric" autoComplete="one-time-code" placeholder="······" value={otp} onChange={e => setOtp(e.target.value)} />
+              <button className="btn block">Verify and continue</button>
+              <p className="demo">Demo OTP: <b>123456</b></p>
+            </form>
+          )}
+          {step === 3 && (
+            <form onSubmit={finish}>
+              <h1>Welcome! Tell us your name</h1>
+              <p className="lead">This is how we will address your orders.</p>
+              <label className="l" htmlFor="nm">Full name</label>
+              <input id="nm" autoComplete="name" placeholder="Full name" value={name} onChange={e => setName(e.target.value)} />
+              <label className="l" htmlFor="em">Email (optional)</label>
+              <input id="em" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+              <button className="btn block">Create account</button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   )
