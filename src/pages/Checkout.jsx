@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import CouponForm from '../components/CouponForm.jsx'
-import { cartLines, totals, finalizeOrder, newOrderId, FREE_ABOVE, EXPRESS_FEE } from '../lib/shop.js'
+import { cartLines, totals, finalizeOrder, newOrderId } from '../lib/shop.js'
 import { useStored, get, set, EMPTY_LIST } from '../lib/store.js'
 import { inr, today } from '../lib/format.js'
 import { toast } from '../lib/toast.js'
@@ -37,14 +37,13 @@ export default function Checkout() {
   const [otpSent, setOtpSent] = useState(false)
   const [guestVerified, setGuestVerified] = useState(false)
   const [form, setForm] = useState(() => ({ name: get('user', null)?.name || '', email: get('user', null)?.email || '', line: '', city: '', state: 'Karnataka', pin: '' }))
-  const [express, setExpress] = useState(false)
   const [pay, setPay] = useState('UPI')
   const [code, setCode] = useState(applied || '')
 
   if (emptyOnArrival) return <Navigate to="/cart" replace />
 
   const verified = Boolean(user) || guestVerified
-  const t = totals({ express })
+  const t = totals()
   const field = key => ({ value: form[key], onChange: e => setForm({ ...form, [key]: e.target.value }) })
 
   const sendOtp = () => {
@@ -67,8 +66,8 @@ export default function Checkout() {
     if (!f.name || !f.line || !f.city || !/^\d{6}$/.test(f.pin)) return toast('Please complete the address (6-digit pincode)')
     const order = {
       id: newOrderId(), date: today(), status: 'Pending', name: f.name, phone: user?.phone || phone, email: f.email,
-      addr: `${f.line}, ${f.city}, ${f.state} ${f.pin}`, pay, express,
-      items: t.L.map(x => ({ id: x.id, v: x.v, q: x.q, price: x.price })), total: t.total, ship: t.ship, disc: t.disc, coupon: t.coupon,
+      addr: `${f.line}, ${f.city}, ${f.state} ${f.pin}`, pay,
+      items: t.L.map(x => ({ id: x.id, v: x.v, q: x.q, price: x.price })), total: t.total, disc: t.disc, coupon: t.coupon,
     }
     if (pay === 'COD') {
       finalizeOrder({ ...order, status: 'Confirmed' })
@@ -123,13 +122,7 @@ export default function Checkout() {
           </div>
 
           <div className="box">
-            <h3><span className="stepno">3</span>Delivery option</h3>
-            <Option name="d" checked={!express} onChange={() => setExpress(false)} title="Standard delivery" note={`3–5 working days · ${t.sub >= FREE_ABOVE ? 'Free' : '₹50'}`} />
-            <Option name="d" checked={express} onChange={() => setExpress(true)} title="Express delivery" note={`1–2 working days · extra ₹${EXPRESS_FEE}`} />
-          </div>
-
-          <div className="box">
-            <h3><span className="stepno">4</span>Payment method</h3>
+            <h3><span className="stepno">3</span>Payment method</h3>
             {PAYMENTS.map(([key, title, note]) => <Option key={key} name="p" checked={pay === key} onChange={() => setPay(key)} title={title} note={note} />)}
           </div>
         </div>
@@ -139,7 +132,6 @@ export default function Checkout() {
           {t.L.map(x => <div key={x.id + ':' + x.v} style={{ fontSize: '.92rem' }}><span>{x.p.name} ({x.variant.w}) × {x.q}</span><span>{inr(x.price * x.q)}</span></div>)}
           <div style={{ borderTop: '1px solid var(--line)', marginTop: 8 }}><span>Subtotal</span><span>{inr(t.sub)}</span></div>
           {t.disc > 0 && <div className="green"><span>Coupon ({t.coupon})</span><span>− {inr(t.disc)}</span></div>}
-          <div><span>Delivery</span><span>{t.ship ? inr(t.ship) : <span className="green">FREE</span>}</span></div>
           <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
           <CouponForm code={code} setCode={setCode} ghost />
           {t.note && <p className="demo">{t.note}</p>}

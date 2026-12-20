@@ -100,7 +100,7 @@ function Hero() {
                 <p>{s.p.replace(/<\/?b>/g, '')}</p>
                 <div className="cta">
                   <Link className="btn" to={s.link}>{s.btn}</Link>
-                  <a className="btn ghost" href={telHref(contact.phone)}>📞 Call {contact.phone}</a>
+                  <a className="btn ghost" href={telHref(contact.phone)}><Icon name="phone" size={18} /> Call {contact.phone}</a>
                 </div>
               </div></div>
             </div>
@@ -128,7 +128,7 @@ const ORDER_STEPS = [
   { icon: 'jar', title: 'Choose your items', text: <>Pick a category, then press <b>Add to cart</b>.</>, to: '/shop?c=all', go: 'Browse products' },
   { icon: 'bag', title: 'Check your cart', text: 'Change quantities and add a coupon code if you have one.', to: '/cart', go: 'Open cart' },
   { icon: 'pin', title: 'Give your address', text: 'Verify your mobile number and type where to deliver.', to: '/login', go: 'Log in' },
-  { icon: 'wallet', title: 'Pay your way', text: 'Cash on delivery, UPI or card, whichever suits you.', to: '/orders', go: 'Track my orders' },
+  { icon: 'wallet', title: 'Pay your way', text: 'Cash on delivery, UPI or card, whichever suits you.', to: '/orders', go: 'View my orders' },
 ]
 
 export default function Home() {
@@ -140,7 +140,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <div className="strip"><ul><li>Cash on delivery</li><li>Free delivery above ₹499</li><li>No added colour or preservatives</li><li>FSSAI licence 11226333000163</li></ul></div>
+      <div className="strip"><ul><li>Cash on delivery</li><li>No added colour or preservatives</li><li>FSSAI licence 11226333000163</li></ul></div>
 
       <Categories />
 
@@ -161,7 +161,7 @@ export default function Home() {
           {[
             ['spice', 'Whole cinnamon, cardamom and star anise in a stone mortar', 'Hand-picked spices', 'We choose whole spices, dals and millets with care. Nothing artificial goes in.'],
             ['grind', 'Spices being ground by hand in a traditional stone mortar', 'Roasted & stone ground', 'Roasted slowly and ground in small batches, the way it is done at home.'],
-            ['pour', 'Fresh masala powder pouring from a bowl', 'Fresh to your door', 'Packed fresh and sent to you, with cash on delivery anywhere in India.'],
+            ['pour', 'Fresh masala powder pouring from a bowl', 'Packed fresh', 'Packed fresh in small batches, with cash on delivery.'],
           ].map(([img, alt, title, text]) => (
             <figure key={title}><div className="im"><img src={photo(img)} alt={alt} loading="lazy" /></div><figcaption><h3>{title}</h3><p>{text}</p></figcaption></figure>
           ))}
@@ -170,7 +170,7 @@ export default function Home() {
 
       <section className="blk" id="combos"><div className="wrap">
         <div className="sec-h"><div><h2>Combo packs</h2><p>Bundle your favourites and save more</p></div><Link className="more" to="/offers">All offers &amp; coupons</Link></div>
-        <Combos pictures />
+        <Combos />
       </div></section>
 
       <section className="blk tint story" aria-labelledby="sH"><div className="wrap in">

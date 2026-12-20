@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from '../components/ProductImage.jsx'
 import CouponForm from '../components/CouponForm.jsx'
-import { cart, totals, activeCoupons, applyCoupon, FREE_ABOVE } from '../lib/shop.js'
+import { cart, totals, activeCoupons, applyCoupon } from '../lib/shop.js'
 import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
@@ -55,8 +55,6 @@ export default function Cart() {
             {t.note && <p className="demo">{t.note}</p>}
             <div style={{ marginTop: 12 }}><span>Subtotal</span><span>{inr(t.sub)}</span></div>
             {t.disc > 0 && <div className="green"><span>Coupon discount ({t.coupon})</span><span>− {inr(t.disc)}</span></div>}
-            <div><span>Delivery</span><span>{t.ship ? inr(t.ship) : <span className="green">FREE</span>}</span></div>
-            {t.sub < FREE_ABOVE && <p className="meta">Add {inr(FREE_ABOVE - t.sub)} more for free delivery</p>}
             <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
             <p className="meta">Inclusive of GST</p>
             <Link className="btn block" style={{ marginTop: 14 }} to="/checkout">Proceed to checkout</Link>

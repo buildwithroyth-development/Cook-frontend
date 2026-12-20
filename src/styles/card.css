@@ -19,7 +19,7 @@
 .pc-rate i{font-style:normal;color:#8C9F7E;font-size:.95rem}
 .pc-rate small{font-size:.8rem;font-weight:400;color:var(--soft)}
 .pc-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:auto;padding:8px 0 10px;font-variant-numeric:tabular-nums}
-.pc-price b{font-family:var(--serif);font-size:1.45rem;line-height:1;color:var(--green2)}
+.pc-price b{font-weight:800;font-size:1.35rem;line-height:1;letter-spacing:-.01em;color:var(--green2)}
 .pc-price s{font-size:.85rem;color:var(--soft)}
 .pc-price em{margin-left:auto;font-style:normal;font-size:.75rem;font-weight:800;color:#56755D;background:#EAF0E8;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .pc-body>.qc,.pc-body>.btn{width:100%}

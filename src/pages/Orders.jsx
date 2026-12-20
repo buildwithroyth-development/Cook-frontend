@@ -24,7 +24,7 @@ export default function Orders() {
           <div className="ord" key={o.id}>
             <div className="ord-h">
               <div><b>{o.id}</b> <span className="meta">· {o.date}</span></div>
-              <div><span className={'status st-' + o.status}>{o.status}</span> <b style={{ marginLeft: 10 }}>{inr(o.total)}</b></div>
+              <div><b>{inr(o.total)}</b></div>
             </div>
             <p style={{ color: 'var(--mute)', fontSize: '.9rem' }}>{o.items.map(describe).join(', ')}</p>
             <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>

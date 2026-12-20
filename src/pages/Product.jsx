@@ -76,7 +76,6 @@ function Details({ p }) {
           </div>
           <button className="lnk save" aria-pressed={liked} onClick={() => wish.toggle(p.id)}>{liked ? '♥ Saved in your wishlist' : '♡ Save to wishlist'}</button>
           <ul className="assure">
-            <li>Delivered in 3–5 working days</li>
             <li>Cash on delivery available</li>
             <li>Replaced if it arrives damaged</li>
           </ul>

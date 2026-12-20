@@ -26,7 +26,7 @@ h1,h2{font-weight:600;letter-spacing:-.015em;font-optical-sizing:auto}
 .strip::before,.craft::before,.ftr::before{content:"";display:block;height:24px;background:var(--gold);-webkit-mask:var(--kolam) center/44px 24px repeat-x;mask:var(--kolam) center/44px 24px repeat-x}
 .strip::before{position:absolute;left:0;right:0;top:-24px;z-index:2;pointer-events:none}
 
-.price{font-family:var(--serif);font-weight:700}
+.price,.bigprice,.pc-price b,.combo-price b{font-family:var(--sans);font-weight:800;font-variant-numeric:lining-nums tabular-nums}
 
 .blk.tint,.tint{background:radial-gradient(circle,rgba(86,117,93,.11) 1.2px,transparent 1.6px) 0 0/22px 22px,var(--beige)}
 
@@ -49,3 +49,4 @@ h1,h2{font-weight:600;letter-spacing:-.015em;font-optical-sizing:auto}
 }
 @media(max-width:600px){.kicker{font-size:1.35rem}.craft figure{border-radius:160px 160px 18px 18px}}
 @media(prefers-reduced-motion:reduce){.craft figure img{transition:none}.craft figure:hover img{transform:none}}
+

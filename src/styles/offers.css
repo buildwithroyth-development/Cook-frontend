@@ -1,0 +1,61 @@
+/* Offers: coupons as tear-off cpns, combos as a set of packs added together. */
+.offers{padding-bottom:44px}
+.offers-head{padding:22px 0 8px}
+.offers-head h1{font-family:var(--serif);font-size:clamp(2rem,4.2vw,2.8rem);line-height:1.12}
+.offers-head p:last-child{color:var(--soft);margin-top:6px}
+.offers section{margin-top:28px}
+.offers h2{font-family:var(--serif);font-size:1.6rem;margin-bottom:14px}
+
+.cpns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+/* the two notches are cut out of the cpn, so any page colour shows through */
+.cpn{--notch:10px;--stub:118px;display:grid;grid-template-columns:var(--stub) minmax(0,1fr);filter:drop-shadow(0 1px 0 var(--line)) drop-shadow(0 6px 14px rgba(40,30,10,.1))}
+.cpn-off,.cpn-body{-webkit-mask-composite:source-in;mask-composite:intersect}
+.cpn-off{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--green);color:#fff;border-radius:16px 0 0 16px;padding:14px 8px;
+ -webkit-mask-image:radial-gradient(circle at 100% 0,#0000 var(--notch),#000 calc(var(--notch) + .5px)),radial-gradient(circle at 100% 100%,#0000 var(--notch),#000 calc(var(--notch) + .5px));mask-image:radial-gradient(circle at 100% 0,#0000 var(--notch),#000 calc(var(--notch) + .5px)),radial-gradient(circle at 100% 100%,#0000 var(--notch),#000 calc(var(--notch) + .5px))}
+.cpn-off b{font-weight:800;font-variant-numeric:lining-nums;font-size:2rem;line-height:1;color:var(--gold)}
+.cpn-off span{font-weight:700;letter-spacing:.04em}
+.cpn-body{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#fff;border-radius:0 16px 16px 0;border-left:2px dashed var(--line);padding:18px 20px;
+ -webkit-mask-image:radial-gradient(circle at -2px 0,#0000 var(--notch),#000 calc(var(--notch) + .5px)),radial-gradient(circle at -2px 100%,#0000 var(--notch),#000 calc(var(--notch) + .5px));mask-image:radial-gradient(circle at -2px 0,#0000 var(--notch),#000 calc(var(--notch) + .5px)),radial-gradient(circle at -2px 100%,#0000 var(--notch),#000 calc(var(--notch) + .5px))}
+.cpn-body h3{font-size:1.02rem;line-height:1.35}
+.cpn-body>p:not(.cpn-state){font-size:.86rem;color:var(--soft);margin-top:-4px}
+.cpn-code{display:flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:6px 14px;min-height:44px;padding:0 6px 0 16px;border-radius:12px;border:2px dashed var(--gold);background:var(--tint);color:var(--green2);transition:scale .14s var(--ease-out)}
+.cpn-code b{letter-spacing:.08em;font-size:1.02rem}
+.cpn-code span{min-width:84px;padding:6px 10px;border-radius:8px;background:#fff;font-weight:700;font-size:.82rem;text-align:center}
+.cpn-code:active{scale:.97}
+.cpn-state{width:100%;font-size:.86rem;color:var(--soft);margin-top:auto}
+.cpn-state.ok{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:var(--green);font-weight:700}
+.cpn-state a{text-decoration:underline;text-underline-offset:3px}
+.cpn-meter{display:block;height:6px;border-radius:99px;background:var(--beige);overflow:hidden;margin-top:6px}
+.cpn-meter i{display:block;height:100%;background:var(--gold2);border-radius:99px}
+
+.combo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;text-align:left}
+.combo .c{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.combo-pics{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--beige);border-radius:14px;padding:16px 10px}
+.combo-pics>:not(span){flex:1;min-width:0;width:0;aspect-ratio:3/4;object-fit:cover;border-radius:8px;box-shadow:0 8px 14px -8px rgba(40,30,10,.5)}
+.combo-pics img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.combo-pics>span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--green);font-weight:800;line-height:1}
+.combo .c h3{font-family:var(--serif);font-weight:600;font-size:1.3rem}
+.combo ul{list-style:none;display:grid;gap:2px;font-size:.9rem;color:var(--soft)}
+.combo li::before{content:"✓";color:var(--green);font-weight:800;margin-right:8px}
+.combo-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:auto;padding-top:4px}
+.combo-price b{font-size:1.5rem;color:var(--green2)}
+.combo-price s{color:var(--soft);font-size:.92rem}
+.combo-price em{margin-left:auto;align-self:center;font-style:normal;font-weight:800;font-size:.8rem;padding:4px 10px;border-radius:999px;background:var(--gold);color:var(--ink)}
+.combo .c .btn{min-height:48px}
+
+@media(max-width:520px){
+ .cpn{--stub:86px}
+ .cpn-off b{font-size:1.45rem}
+ .cpn-body{padding:14px 12px}
+ .cpn-code{gap:6px;padding-left:12px}
+ .cpn-code b{letter-spacing:.03em}
+ .cpn-code span{min-width:0}
+}
+/* smallest phones: the code and its Copy label stack */
+@media(max-width:380px){
+ .cpn{--stub:72px}
+ .cpn-off b{font-size:1.2rem}
+ .cpn-body{padding:12px}
+ .cpn-code{flex-direction:column;gap:4px;width:100%;padding:8px 6px}
+}
+@media(prefers-reduced-motion:reduce){.cpn-code:active{scale:none}}

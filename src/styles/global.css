@@ -215,17 +215,6 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .st-Confirmed{background:#E3ECFF;color:#23489E}.st-Pending,.st-Packed{background:#FFF1CC;color:#7A5300}.st-Shipped{background:#DDF1FB;color:#0A5D88}.st-Delivered{background:var(--tint);color:var(--green2)}.st-Cancelled{background:#FBE1DE;color:var(--red)}
 
 /* offers & combos */
-.offer{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:#fff;border:2px dashed var(--gold);border-radius:18px;padding:18px 20px;margin-bottom:14px}
-.offer .code{font-weight:800;font-size:1.15rem;color:var(--green2);background:#FFF6DC;border-radius:10px;padding:10px 16px;letter-spacing:.04em}
-.offer h3{font-size:1.05rem}
-.offer p{font-size:.85rem;color:var(--soft)}
-@media(max-width:600px){.offer{grid-template-columns:1fr}}
-.combo{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-.combo .c{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(52,73,58,.06)}
-.combo .c h3{font-family:var(--serif);font-weight:400;font-size:1.3rem}
-.combo .c p{color:var(--soft);font-size:.92rem}
-.combo .c .price{color:var(--green2)}
-.combo .c .btn{margin-top:auto}
 .th3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--beige);border-radius:12px;padding:10px}
 .th3 img{width:100%;height:120px;object-fit:contain}
 
@@ -307,39 +296,8 @@ button.chip{color:inherit}
 .box h3 .stepno{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:12px;border-radius:50%;background:var(--green);color:#fff;font-family:var(--sans);font-size:.95rem;font-weight:800;vertical-align:2px}
 
 /* ===== about ===== */
-.story-top{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
-.story-top h1{margin-bottom:16px}
-.story-top p{margin-bottom:12px}
-.story-top img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:200px 200px 14px 14px}
-@media(max-width:760px){.story-top{grid-template-columns:1fr;gap:20px}.story-top img{aspect-ratio:4/3;border-radius:14px}}
 /* contact us: four contact cards beside a message form */
-.contact{background:var(--beige);border-radius:26px;padding:clamp(26px,4vw,48px);margin:10px 0 46px}
-.ct-head{max-width:640px;margin-bottom:28px}
 .eyebrow{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
-.ct-head h2{font-size:clamp(1.7rem,3vw,2.3rem);margin-bottom:10px}
-.ct-head p:last-child{color:var(--soft)}
-.ct-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
-.ct-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ct-card{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;transition:border-color .15s,box-shadow .15s}
-a.ct-card:hover{border-color:var(--green);box-shadow:0 8px 22px rgba(52,73,58,.1)}
-.ct-ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--tint);color:var(--green)}
-.wa-c .ct-ic{background:#E2F5EA;color:#0E6E3A}
-.ct-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
-.ct-tx small{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.ct-tx b{font-size:1.05rem;color:var(--ink);overflow-wrap:break-word}
-.ct-tx em,.ct-tx>a{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:.9rem;color:var(--green);margin-top:4px}
-.ct-tx>a{min-height:44px;margin:0;text-decoration:underline;text-underline-offset:3px}
-.wa-c .ct-tx em{color:#0E6E3A}
-.ct-addr,.ct-cards>a[href^="mailto"]{grid-column:1/-1}
-.ct-addr address{font-style:normal;font-weight:600;line-height:1.5}
-.ct-addr address span{display:block}
-.ct-form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 10px 30px rgba(52,73,58,.08)}
-.ct-form h3{font-family:var(--serif);font-weight:400;font-size:1.4rem}
-.ct-form>p{color:var(--soft);font-size:.92rem;margin:4px 0 16px}
-.ct-form label.l{margin-top:12px}
-.ct-form .btn{margin-top:18px;min-height:52px}
-@media(max-width:960px){.ct-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.ct-cards{grid-template-columns:1fr}.contact{border-radius:18px;margin-left:-8px;margin-right:-8px}}
 /* footer contact list with icons */
 
 /* ===== easier to use: layout pass ===== */

@@ -65,15 +65,13 @@ export default function Footer() {
             <ul>
               <li><Link to="/policies#terms">Terms &amp; conditions</Link></li>
               <li><Link to="/policies#privacy">Privacy policy</Link></li>
-              <li><Link to="/policies#shipping">Shipping &amp; delivery</Link></li>
               <li><Link to="/policies#returns">Returns &amp; refunds</Link></li>
             </ul>
           </nav>
         </div>
 
         <div className="ftr-base">
-          <small>© 2026 Cook with Sangeetha Masala · GST 29BQRPS5424E1ZC · FSSAI 11226333000163</small>
-          <p>Cash on delivery, UPI and cards accepted.</p>
+          <small>© 2026 Cook with Sangeetha Masala</small>
           <button type="button" className="ftr-top-b" onClick={() => window.scrollTo(0, 0)}>Back to top <Icon name="chevron" size={16} /></button>
         </div>
       </div>

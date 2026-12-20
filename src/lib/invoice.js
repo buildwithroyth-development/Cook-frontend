@@ -52,8 +52,8 @@ export function invoiceHtml(o, logo = '') {
     return [{ name: p.name, pack: v.w, q: i.q, rate, amount: rate * i.q }]
   })
   const sub = lines.reduce((a, l) => a + l.amount, 0)
-  const disc = o.disc || 0, ship = o.ship || 0
-  const total = o.total ?? sub - disc + ship
+  const disc = o.disc || 0
+  const total = o.total ?? sub - disc
   const qty = lines.reduce((a, l) => a + l.q, 0)
   const paid = o.pay !== 'COD'
   const invNo = 'INV-' + String(o.id).replace(/^CWS-/, '')
@@ -153,7 +153,7 @@ export function invoiceHtml(o, logo = '') {
 
     <div class="parties">
       <div class="party">
-        <h3>Billed &amp; shipped to</h3>
+        <h3>Billed to</h3>
         <p class="nm">${esc(o.name)}</p>
         <p>${esc(o.addr)}</p>
         ${o.phone ? `<p>Phone: +91 ${esc(String(o.phone).replace(/^\+?91/, ''))}</p>` : ''}
@@ -163,7 +163,6 @@ export function invoiceHtml(o, logo = '') {
         <h3>Payment</h3>
         <p class="nm">${esc(PAY_LABEL[o.pay] || o.pay)}</p>
         <p>${paid ? 'Paid online in full' : 'To be paid in cash when the order is delivered'}</p>
-        ${o.express ? '<p>Delivery: Express (1–2 working days)</p>' : '<p>Delivery: Standard (3–5 working days)</p>'}
         <span class="stamp ${paid ? 'paid' : 'due'}">${paid ? 'Paid' : 'Payment due on delivery'}</span>
       </div>
     </div>
@@ -184,7 +183,6 @@ export function invoiceHtml(o, logo = '') {
         <table class="sum">
           <tr><td>Subtotal (${qty} item${qty === 1 ? '' : 's'})</td><td>${money(sub)}</td></tr>
           ${disc > 0 ? `<tr class="save"><td>Coupon discount${o.coupon ? ` (${esc(o.coupon)})` : ''}</td><td>− ${money(disc)}</td></tr>` : ''}
-          <tr><td>Delivery charges</td><td>${ship ? money(ship) : 'FREE'}</td></tr>
           <tr class="grand"><td>Total</td><td>${money(total)}</td></tr>
           <tr class="note"><td colspan="2">Inclusive of all taxes</td></tr>
         </table>

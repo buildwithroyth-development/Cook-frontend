@@ -90,7 +90,7 @@ export default function Header() {
     <>
       <div className="topbar">
         <div className="wrap">
-          {DEF_CONTENT.promoOn && <p>Free delivery above ₹499<span className="tb-long">. Use code <b>WELCOME10</b> on your first order.</span><span className="tb-short"> · Code <b>WELCOME10</b></span></p>}
+          {DEF_CONTENT.promoOn && <p>Use code <b>WELCOME10</b><span className="tb-long"> on your first order.</span></p>}
           <p className="call">Call to order: <a href={telHref(contact.phone)}>{contact.phone}</a></p>
         </div>
       </div>
