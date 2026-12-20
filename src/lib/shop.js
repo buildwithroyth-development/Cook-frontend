@@ -4,9 +4,6 @@ import { get, set, del, EMPTY_LIST, EMPTY_OBJ } from './store.js'
 import { inr } from './format.js'
 import { toast } from './toast.js'
 
-export const FREE_ABOVE = 499
-const DELIVERY_FEE = 50
-export const EXPRESS_FEE = 60
 
 export const prod = id => PRODUCTS.find(p => p.id === Number(id))
 export const category = slug => CATS.find(c => c.slug === slug)
@@ -71,19 +68,17 @@ export const cartLines = () => getCart().flatMap(x => {
   return variant ? [{ ...x, p, variant, price: variant.p }] : []
 })
 
-export function totals({ express = false } = {}) {
+export function totals() {
   const L = cartLines(), sub = L.reduce((a, x) => a + x.price * x.q, 0), code = get('coupon', null)
-  let disc = 0, shipFree = false, note = ''
+  let disc = 0, note = ''
   if (code) {
     const c = activeCoupons().find(k => k.code === code)
     if (!c) note = 'Invalid or expired coupon'
     else if (sub < c.min) note = `Add ${inr(c.min - sub)} more to use ${c.code}`
     else if (c.type === 'percent') disc = Math.min(Math.round(sub * c.value / 100), c.max || Infinity)
-    else if (c.type === 'flat') disc = c.value
-    else shipFree = true
+    else disc = c.value
   }
-  const ship = sub === 0 ? 0 : (sub >= FREE_ABOVE || shipFree ? 0 : DELIVERY_FEE) + (express ? EXPRESS_FEE : 0)
-  return { L, sub, disc, ship, total: sub - disc + ship, coupon: note ? null : code, note }
+  return { L, sub, disc, total: sub - disc, coupon: note ? null : code, note }
 }
 
 /* ---- orders ---- */
@@ -102,11 +97,11 @@ export const newOrderId = () => 'CWS-' + (10000 + Math.floor(Math.random() * 899
 export function seedOrders() {
   if (get('orders', null)) return
   const make = (id, date, status, pay, items) => {
-    const sub = items.reduce((a, i) => a + prod(i.id).variants[i.v].p * i.q, 0), ship = sub >= FREE_ABOVE ? 0 : DELIVERY_FEE
-    return { id, date, status, pay, items, ship, disc: 0, total: sub + ship, name: 'Demo Customer', phone: '9876543210', addr: '12, 4th Cross, Kalyan Nagar, Bangalore 560043' }
+    const total = items.reduce((a, i) => a + prod(i.id).variants[i.v].p * i.q, 0)
+    return { id, date, status, pay, items, disc: 0, total, name: 'Demo Customer', phone: '9876543210', addr: '12, 4th Cross, Kalyan Nagar, Bangalore 560043' }
   }
   set('orders', [
     make('CWS-10231', '2026-11-18', 'Delivered', 'UPI', [{ id: byName('Ragi Dosa Mix'), v: 0, q: 2 }, { id: byName('Idli Podi'), v: 0, q: 1 }]),
-    make('CWS-10305', '2026-11-29', 'Shipped', 'COD', [{ id: byName('Sprouted Ragi Malt'), v: 0, q: 1 }, { id: byName('Sambar Powder'), v: 0, q: 2 }]),
+    make('CWS-10305', '2026-11-29', 'Confirmed', 'COD', [{ id: byName('Sprouted Ragi Malt'), v: 0, q: 1 }, { id: byName('Sambar Powder'), v: 0, q: 2 }]),
   ])
 }

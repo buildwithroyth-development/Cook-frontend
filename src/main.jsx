@@ -6,6 +6,13 @@ import { IMG } from './lib/images.js'
 import { seedOrders } from './lib/shop.js'
 import './styles/global.css'
 import './styles/home.css'
+import './styles/motion.css'
+import './styles/theme.css'
+import './styles/header.css'
+import './styles/card.css'
+import './styles/footer.css'
+import './styles/about.css'
+import './styles/offers.css'
 
 seedOrders()
 for (const k of ['spice', 'grind', 'pour']) document.documentElement.style.setProperty('--img-' + k, `url("${IMG(`local/${k}.jpg`)}")`)

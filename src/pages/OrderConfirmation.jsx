@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ProductImage from '../components/ProductImage.jsx'
 import { prod } from '../lib/shop.js'
@@ -10,18 +9,16 @@ export default function OrderConfirmation() {
   useTitle('Order confirmed')
   const { id } = useParams()
   const order = useStored('orders', EMPTY_LIST).find(o => o.id === id)
-  const [now] = useState(() => Date.now())
 
   if (!order) return <div className="wrap"><div className="empty" style={{ margin: '30px 0' }}><h3>Order not found</h3><Link className="btn" style={{ marginTop: 14 }} to="/">Go home</Link></div></div>
 
-  const eta = new Date(now + (order.express ? 2 : 5) * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="wrap">
       <div className="ok">
         <div className="big">✅</div>
         <h1>Thank you! Your order is confirmed</h1>
         <p>Order number <b>{order.id}</b></p>
-        <p style={{ color: 'var(--mute)' }}>Expected delivery by <b>{eta}</b> · Payment: {order.pay === 'COD' ? 'Cash on delivery' : `Paid via ${order.pay}`}</p>
+        <p style={{ color: 'var(--mute)' }}>Payment: {order.pay === 'COD' ? 'Cash on delivery' : `Paid via ${order.pay}`}</p>
         <p className="demo" style={{ display: 'inline-block' }}>📧 Confirmation email and 💬 WhatsApp message sent (demo)</p>
       </div>
       <div className="two">
@@ -38,7 +35,6 @@ export default function OrderConfirmation() {
             )
           })}
           <div className="sum">
-            <div><span>Delivery</span><span>{order.ship ? inr(order.ship) : 'FREE'}</span></div>
             {order.disc > 0 && <div className="green"><span>Discount</span><span>− {inr(order.disc)}</span></div>}
             <div className="tot"><span>Total</span><span>{inr(order.total)}</span></div>
           </div>

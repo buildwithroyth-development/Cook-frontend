@@ -72,11 +72,18 @@ function Details({ p }) {
               <button aria-label="Add one" onClick={() => setQty(q + 1)} disabled={q >= stock}>+</button>
             </div>
             <button className="btn" disabled={stock <= 0} onClick={() => cart.add(p.id, vi, q)}>Add to cart</button>
-            <button className="btn ghost" onClick={() => wish.toggle(p.id)}>{liked ? '♥ In wishlist' : '♡ Add to wishlist'}</button>
+            <button className="btn alt" disabled={stock <= 0} onClick={buyNow}>Buy now</button>
           </div>
-          <button className="btn alt block" style={{ maxWidth: 340 }} disabled={stock <= 0} onClick={buyNow}>Buy now</button>
-          <p className="meta" style={{ marginTop: 14 }}>🚚 Delivery in 3–5 working days · COD available · Easy replacement for damaged items</p>
+          <button className="lnk save" aria-pressed={liked} onClick={() => wish.toggle(p.id)}>{liked ? '♥ Saved in your wishlist' : '♡ Save to wishlist'}</button>
+          <ul className="assure">
+            <li>Cash on delivery available</li>
+            <li>Replaced if it arrives damaged</li>
+          </ul>
         </div>
+      </div>
+      <div className="buybar">
+        <div><small>{v.w}{q > 1 && ` × ${q}`}</small><b>{inr(v.p * q)}</b></div>
+        <button className="btn" disabled={stock <= 0} onClick={() => cart.add(p.id, vi, q)}>{stock <= 0 ? 'Out of stock' : 'Add to cart'}</button>
       </div>
 
       <div className="tabs">

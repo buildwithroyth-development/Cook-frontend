@@ -1,35 +1,76 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Combos from '../components/Combos.jsx'
-import { activeCoupons } from '../lib/shop.js'
+import { activeCoupons, applyCoupon, totals } from '../lib/shop.js'
+import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
 import { toast } from '../lib/toast.js'
 import useTitle from '../lib/useTitle.js'
 
-const summary = c => [
-  c.type === 'percent' ? `${c.value}% off` : c.type === 'flat' ? `Flat ${inr(c.value)} off` : 'Free delivery',
-  `Minimum order ${inr(c.min)}`,
-  c.type === 'percent' && c.max ? `Maximum discount ${inr(c.max)}` : null,
-  'Apply in cart',
-].filter(Boolean).join(' · ')
+const copyText = code => (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject(new Error('no clipboard')))
 
-const copy = code => (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject(new Error('no clipboard')))
-  .then(() => toast(`Code ${code} copied ✓`), () => toast(`Please type the code ${code} in your cart`))
+function Coupon({ coupon, subtotal, applied }) {
+  const [copied, setCopied] = useState(false)
+  const { code, type, value, min, max, desc } = coupon
+  const short = min - subtotal
+
+  const copy = () => copyText(code).then(
+    () => { setCopied(true); setTimeout(() => setCopied(false), 2000) },
+    () => toast(`Please type the code ${code} in your cart`),
+  )
+
+  return (
+    <article className="cpn">
+      <div className="cpn-off">
+        <b>{type === 'percent' ? `${value}%` : inr(value)}</b>
+        <span>off</span>
+      </div>
+      <div className="cpn-body">
+        <h3>{desc}</h3>
+        {type === 'percent' && max && <p>You save at most {inr(max)}.</p>}
+        <button type="button" className="cpn-code" onClick={copy} aria-label={`Copy code ${code}`}>
+          <b>{code}</b>
+          <span aria-live="polite">{copied ? 'Copied ✓' : 'Copy'}</span>
+        </button>
+        {applied === code && short <= 0 ? (
+          <p className="cpn-state ok">Applied to your cart ✓ <Link to="/cart">View cart</Link></p>
+        ) : subtotal > 0 && short <= 0 ? (
+          <p className="cpn-state ok">Your cart qualifies <button type="button" className="btn sm" onClick={() => applyCoupon(code)}>Apply</button></p>
+        ) : (
+          <div className="cpn-state">
+            {subtotal > 0 ? `Add ${inr(short)} more to use it` : `For orders above ${inr(min)}`}
+            {subtotal > 0 && <span className="cpn-meter"><i style={{ width: `${(subtotal / min) * 100}%` }} /></span>}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
 
 export default function Offers() {
-  useTitle('Offers & coupons')
+  useTitle('Offers & combos')
+  useStored('cart', EMPTY_LIST)
+  const applied = useStored('coupon', null)
+  const { sub } = totals()
   return (
-    <div className="wrap">
-      <div className="page-h"><h1>Offers &amp; coupons</h1><p style={{ color: 'var(--mute)' }}>Copy a code and apply it in your cart</p></div>
-      <div style={{ marginTop: 14 }}>
-        {activeCoupons().map(c => (
-          <div className="offer" key={c.code}>
-            <div className="code">{c.code}</div>
-            <div><h3>{c.desc}</h3><p>{summary(c)}</p></div>
-            <button className="btn sm" onClick={() => copy(c.code)}>Copy code</button>
-          </div>
-        ))}
-      </div>
-      <div className="sec-h" style={{ marginTop: 30 }}><h2>Combo packs</h2></div>
-      <div style={{ paddingBottom: 30 }}><Combos /></div>
+    <div className="wrap offers">
+      <header className="offers-head">
+        <p className="kicker">Save a little</p>
+        <h1>Offers &amp; combos</h1>
+        <p>Use a coupon in your cart, or take a combo pack at a lower price.</p>
+      </header>
+
+      <section aria-labelledby="cpH">
+        <h2 id="cpH">Coupons</h2>
+        <div className="cpns">
+          {activeCoupons().map(c => <Coupon key={c.code} coupon={c} subtotal={sub} applied={applied} />)}
+        </div>
+      </section>
+
+      <section aria-labelledby="cbH">
+        <h2 id="cbH">Combo packs</h2>
+        <Combos />
+      </section>
     </div>
   )
 }

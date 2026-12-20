@@ -39,3 +39,18 @@ ${ln.map((t, k) => `<text x="368" y="${108 + 24 + fs * .9 + k * fs * 1.18}" text
 ${ing.map((t, k) => `<text x="260" y="${664 + k * 22}" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#fff">${esc(t)}</text>`).join('')}</svg>`
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
 }
+
+/* Back-of-pack panel: the hover image for a product with no second photo. */
+export function backImage(p) {
+  const rows = (text, y, size, fill) => wrapWords(text, 30).slice(0, 4)
+    .map((t, k) => `<text x="260" y="${y + k * size * 1.35}" text-anchor="middle" font-family="Arial,sans-serif" font-size="${size}" fill="${fill}">${esc(t)}</text>`).join('')
+  const head = (t, y) => `<text x="260" y="${y}" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#557359">${t}</text>`
+  const ware = p.cat === 'kitchenware'
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600">
+<rect width="520" height="600" rx="28" fill="#56755D"/><rect x="16" y="16" width="488" height="568" rx="18" fill="#FFFFFF"/>
+${wrapWords(p.name, 22).slice(0, 2).map((t, k) => `<text x="260" y="${70 + k * 42}" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="700" fill="#23302A">${esc(t)}</text>`).join('')}
+<rect x="190" y="128" width="140" height="6" rx="3" fill="#E8D9B5"/>
+${head(ware ? 'MATERIAL' : 'INGREDIENTS', 180)}${rows(p.ingredients, 218, 26, '#23302A')}
+${head(ware ? 'CARE' : 'SHELF LIFE', 386)}${rows(p.shelf, 424, 26, '#23302A')}</svg>`
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
+}

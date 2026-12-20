@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { DEF_CONTENT } from '../data/catalog.js'
 import useTitle from '../lib/useTitle.js'
 
-const TABS = [['terms', 'Terms & conditions'], ['privacy', 'Privacy policy'], ['shipping', 'Shipping & delivery'], ['returns', 'Returns & refunds']]
+const TABS = [['terms', 'Terms & conditions'], ['privacy', 'Privacy policy'], ['returns', 'Returns & refunds']]
 
 const bold = text => text.split('**').map((part, i) => i % 2 ? <b key={i}>{part}</b> : part)
 
