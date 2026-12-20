@@ -1,7 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from './Icon.jsx'
-import CategoryMenu from './CategoryMenu.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import WhatsAppIcon from './WhatsAppIcon.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -109,12 +108,7 @@ export default function Header() {
           </div>
         </div>
         <nav className="navl wrap" aria-label="Main">
-          {NAV.map(([to, label], i) => (
-            <Fragment key={to}>
-              <Link to={to} className={isActive(to) ? 'on' : ''}>{label}</Link>
-              {i === 0 && <CategoryMenu />}
-            </Fragment>
-          ))}
+          {NAV.map(([to, label]) => <Link key={to} to={to} className={isActive(to) ? 'on' : ''}>{label}</Link>)}
         </nav>
       </header>
       <MobileMenu open={menu} onClose={() => setMenu(false)} links={NAV} isActive={isActive} />

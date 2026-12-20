@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from './ProductImage.jsx'
+import Icon from './Icon.jsx'
 import { IMG, backImage } from '../lib/images.js'
 import { QuickViewContext } from './quickViewContext.js'
 import { cart, wish, stockOf, qtyInCart, category } from '../lib/shop.js'
@@ -46,9 +47,9 @@ export default function ProductCard({ product: p }) {
       <div className="pc-top">
         <Link to={`/product/${p.id}`} className="pc-img"><ProductImage product={p} /><HoverImage product={p} /></Link>
         {left <= 10 && <span className="pc-few">{left <= 0 ? 'Sold out' : `Only ${left} left`}</span>}
-        <button type="button" className={'wish' + (liked ? ' on' : '')} onClick={() => wish.toggle(p.id)} title="Add to wishlist" aria-label={`Add ${p.name} to wishlist`} aria-pressed={liked}>♥</button>
+        <button type="button" className={'wish' + (liked ? ' on' : '')} onClick={() => wish.toggle(p.id)} title="Add to wishlist" aria-label={`Add ${p.name} to wishlist`} aria-pressed={liked}><Icon name="heart" size={20} /></button>
         <button type="button" className="pc-qv" onClick={() => quickView(p)} aria-label={`Quick view of ${p.name}`}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+          <Icon name="eye" size={16} />
           <span>Quick view</span>
         </button>
       </div>
@@ -56,7 +57,7 @@ export default function ProductCard({ product: p }) {
       <div className="pc-body">
         <p className="pc-cat">{category(p.cat)?.name}</p>
         <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
-        <p className="pc-rate"><i aria-hidden="true">★</i> {p.rating.toFixed?.(1) ?? p.rating} <small>({p.reviews} reviews)</small></p>
+        <p className="pc-rate"><i aria-hidden="true"><Icon name="star" size={15} fill="currentColor" /></i> {p.rating.toFixed?.(1) ?? p.rating} <small>({p.reviews} reviews)</small></p>
         <p className="pc-price"><b>{inr(v.p)}</b>{save > 0 && <><s>{inr(v.mrp)}</s><em>Save {inr(save)}</em></>}</p>
         <QtyControl product={p} />
       </div>

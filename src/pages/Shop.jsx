@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
+import Icon from '../components/Icon.jsx'
 import Listing from '../components/Listing.jsx'
 import { CATS, PRODUCTS } from '../data/catalog.js'
 import { category } from '../lib/shop.js'
@@ -25,7 +26,7 @@ export default function Shop() {
           <div className="pills">
             <span><b>{pool.length}</b> product{pool.length === 1 ? '' : 's'}</span>
             <span>From <b>{inr(Math.min(...pool.map(p => p.variants[0].p)))}</b></span>
-            <span>★ <b>{(pool.reduce((sum, p) => sum + Number(p.rating), 0) / pool.length).toFixed(1)}</b> average rating</span>
+            <span><Icon name="star" size={15} fill="currentColor" /> <b>{(pool.reduce((sum, p) => sum + Number(p.rating), 0) / pool.length).toFixed(1)}</b> average rating</span>
           </div>
         )}
       </div>

@@ -57,23 +57,22 @@ function Categories() {
   )
 }
 
-const AUTO_MS = 4000
+const AUTO_MS = 6000
 
-/* Sliding banner: moves on by itself every AUTO_MS, always, until someone presses Pause.
+/* Sliding banner: moves on by itself every AUTO_MS, always.
    Arrows, dots and swipes change the slide and restart the count. */
 function Hero() {
   const [at, setAt] = useState(0)
-  const [stopped, setStopped] = useState(false)
   const touchX = useRef(null)
   const { contact } = DEF_CONTENT
   const many = SLIDES.length > 1
   const go = n => setAt((n + SLIDES.length) % SLIDES.length)
 
   useEffect(() => {
-    if (!many || stopped) return
+    if (!many) return
     const t = setTimeout(() => go(at + 1), AUTO_MS)
     return () => clearTimeout(t)
-  }, [at, stopped, many]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [at, many]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const swipe = {
     onTouchStart: e => { touchX.current = e.touches[0].clientX },
@@ -109,14 +108,9 @@ function Hero() {
       </div>
       {many && (
         <div className="bnav">
-          <button className="ar" type="button" aria-label="Previous banner" onClick={() => go(at - 1)}>‹</button>
+          <button className="ar" type="button" aria-label="Previous banner" onClick={() => go(at - 1)}><Icon name="prev" size={22} /></button>
           {SLIDES.map((s, k) => <button key={s.h} type="button" className={'dt' + (k === at ? ' on' : '')} aria-label={`Banner ${k + 1}`} aria-current={k === at} onClick={() => go(k)} />)}
-          <button className="ar" type="button" aria-label="Next banner" onClick={() => go(at + 1)}>›</button>
-          <button className="pp" type="button" aria-label={stopped ? 'Play slideshow' : 'Pause slideshow'} title={stopped ? 'Play' : 'Pause'} onClick={() => setStopped(!stopped)}>
-            {stopped
-              ? <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-              : <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>}
-          </button>
+          <button className="ar" type="button" aria-label="Next banner" onClick={() => go(at + 1)}><Icon name="next" size={22} /></button>
         </div>
       )}
     </section>
