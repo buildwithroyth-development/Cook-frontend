@@ -1,0 +1,44 @@
+/* Shop and search pages: category pills, the product count line and the page numbers. Loaded last. */
+
+/* ----- slimmer banner ----- */
+.cat-hero{padding-top:34px;padding-bottom:34px}
+.cat-hero h1{font-weight:500}
+
+/* ----- category pills: all of them in one framed box, wrapping onto a second row if needed ----- */
+.chipbar{display:flex;flex-wrap:wrap;gap:10px;overflow:visible;padding:16px;margin-bottom:22px;background:var(--beige);border:1px solid var(--line);border-radius:18px}
+.chipbar a{flex:0 1 auto;flex-direction:row;gap:9px;min-height:46px;padding:5px 18px 5px 5px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:.9rem;font-weight:600;white-space:nowrap;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.chipbar i,.chipbar i:hover{width:36px;height:36px;box-shadow:none;scale:none;transition:none}
+.chipbar i b{font-size:.72rem;letter-spacing:.02em}
+.chipbar .emo{font-size:1.25rem}
+@media(hover:hover){.chipbar a:hover{border-color:var(--green);color:var(--green)}.chipbar a:hover i{box-shadow:none}}
+.chipbar a.on,.chipbar a.on:hover{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.chipbar a.on i{box-shadow:0 0 0 2px var(--gold)}
+@media(max-width:600px){.chipbar{gap:8px;padding:12px}.chipbar a{padding-right:14px;font-size:.86rem}}
+
+/* ----- count line ----- */
+.toolbar{padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.tb-count{font-weight:500;color:var(--soft);font-size:.95rem}
+.tb-count em{font-style:normal;font-weight:800;color:var(--ink)}
+
+/* ----- page numbers ----- */
+.list-layout{grid-template-areas:"side top" "side main" "side pager";grid-template-rows:auto auto 1fr}
+.list-layout>.pager{grid-area:pager;align-self:start}
+@media(max-width:860px){.list-layout{grid-template-areas:"top" "side" "main" "pager";grid-template-rows:none}}
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.pg-nums{display:flex;gap:6px;list-style:none}
+.pg-nums button,.pg-step{min-width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:border-color .15s ease,background-color .15s ease,color .15s ease,scale .14s var(--ease-out)}
+.pg-step{padding:0 16px}
+.pg-gap{min-width:30px;display:grid;place-items:center;color:var(--soft);font-weight:700}
+@media(hover:hover){.pg-nums button:not(.on):hover,.pg-step:not(:disabled):hover{border-color:var(--green);color:var(--green)}}
+.pg-nums button:active,.pg-step:active:not(:disabled){scale:.96}
+.pg-nums button.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 0 var(--gold)}
+.pg-step:disabled{opacity:.4;cursor:not-allowed}
+.pg-of{display:none;font-weight:600;color:var(--soft);font-size:.92rem}
+@media(max-width:600px){
+ .pager{gap:12px;justify-content:space-between}
+ .pg-nums{display:none}
+ .pg-of{display:block}
+ .pg-step span{display:none}
+ .pg-step{padding:0}
+}
+@media(prefers-reduced-motion:reduce){.pg-nums button:active,.pg-step:active:not(:disabled){scale:none}}
