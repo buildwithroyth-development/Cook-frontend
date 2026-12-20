@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from './ProductImage.jsx'
+import Icon from './Icon.jsx'
 import { cart, stockOf, category } from '../lib/shop.js'
 import { inr, stars } from '../lib/format.js'
 
@@ -25,7 +26,7 @@ export default function QuickView({ product: p, onClose }) {
   return (
     <div className={'qv-ov' + (on ? ' on' : '')} role="dialog" aria-modal="true" aria-label={p.name} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div className="qv">
-        <button type="button" className="qv-x" aria-label="Close" onClick={close}>✕</button>
+        <button type="button" className="qv-x" aria-label="Close" onClick={close}><Icon name="x" size={20} /></button>
         <div className="qv-img"><ProductImage product={p} /></div>
         <div className="qv-t">
           <small>{category(p.cat)?.name}</small>

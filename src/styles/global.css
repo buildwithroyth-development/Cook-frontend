@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500..700;1,500..600&display=swap');
 /* Cook with Sangeetha — simple, large-text storefront (Amutham-style layout) */
 :root{color-scheme:light;
  --bg:#FFFFFF;--beige:#F5F0E4;--ink:#23302A;--soft:#55635A;--line:#E7E0CF;
- --green:#56755D;--green2:#3F5A46;--gold:#E8D9B5;--gold2:#CDB57F;--red:#A8231A;--tint:#EAF0E8;--leaf2:#3F5A46;
+ --green:#3E6B4A;--green2:#254A31;--gold:#F5B800;--gold2:#D49A00;--red:#A8231A;--tint:#E1EEE3;--leaf2:#254A31;
  --serif:"Young Serif",Georgia,serif;--sans:"Atkinson Hyperlegible Next","Segoe UI",Roboto,Arial,sans-serif;
  /* old variable names used inside page scripts */
  --mute:var(--soft);--line2:#D8CFBA;--veg:var(--green);--surf:#fff;--surf2:var(--beige);--bg2:var(--beige);--maroon:var(--green);--cream:var(--ink);--leaf:var(--green);--saffron:var(--green);--chilli:var(--red)}
@@ -105,7 +105,7 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 
 /* ===== product card ===== */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
-.stars{color:#8C9F7E;font-size:.9rem;letter-spacing:1px}
+.stars{color:#E0A800;font-size:.9rem;letter-spacing:1px}
 .stars .meta{letter-spacing:0}
 .price{font-size:1.35rem;font-weight:700;color:var(--green2)}
 .price s,.bigprice s{font-size:.8rem;font-weight:400;color:var(--soft);margin-left:8px}
@@ -116,7 +116,7 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .step b{font-size:1.2rem}
 
 /* quick view */
-.qv-ov{position:fixed;inset:0;background:rgba(30,44,34,.6);z-index:150;display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .2s}
+.qv-ov{position:fixed;inset:0;background:rgba(24,52,35,.6);z-index:150;display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .2s}
 .qv-ov.on{opacity:1}
 .qv{position:relative;background:#fff;border-radius:22px;width:min(900px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1fr 1.1fr}
 .qv-x{position:absolute;right:12px;top:12px;min-height:42px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-weight:700;z-index:2}
@@ -347,8 +347,8 @@ button.chip{color:inherit}
 
 
 /* ===== shop page banner (matches the reference design) ===== */
-.cat-hero{position:relative;border-radius:22px;overflow:hidden;padding:46px clamp(22px,4vw,44px);margin:12px 0 26px;background:#2C3F31 var(--img-spice) right 8% center/auto 100% no-repeat;color:#FBF8F0}
-.cat-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2C3F31 0,#2C3F31 74%,rgba(30,44,34,0) 83%,rgba(30,44,34,0) 87%,#2C3F31 95%),linear-gradient(180deg,#2C3F31 0,rgba(30,44,34,0) 12%,rgba(30,44,34,0) 88%,#2C3F31 100%)}
+.cat-hero{position:relative;border-radius:22px;overflow:hidden;padding:46px clamp(22px,4vw,44px);margin:12px 0 26px;background:#183423 var(--img-spice) right 8% center/auto 100% no-repeat;color:#FBF8F0}
+.cat-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#183423 0,#183423 74%,rgba(24,52,35,0) 83%,rgba(24,52,35,0) 87%,#183423 95%),linear-gradient(180deg,#183423 0,rgba(24,52,35,0) 12%,rgba(24,52,35,0) 88%,#183423 100%)}
 .cat-hero>*{position:relative}
 .cat-hero h1{color:#FBF8F0}
 .cat-hero p{color:#DCE6DA;margin-top:8px}
@@ -356,7 +356,7 @@ button.chip{color:inherit}
 .pills span{border-radius:999px;padding:6px 14px;font-size:.85rem;background:rgba(251,248,240,.14);color:#FBF8F0;border:1px solid rgba(251,248,240,.25)}
 @media(max-width:700px){
  .cat-hero{padding:30px 22px;background-size:auto 60%;background-position:right bottom}
- .cat-hero::before{background:linear-gradient(90deg,#2C3F31 40%,rgba(30,44,34,.5))}
+ .cat-hero::before{background:linear-gradient(90deg,#183423 40%,rgba(24,52,35,.5))}
 }
 
 /* prices and counts keep their width as the digits change */
