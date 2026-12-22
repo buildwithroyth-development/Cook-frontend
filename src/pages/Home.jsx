@@ -4,24 +4,25 @@ import ProductCard from '../components/ProductCard.jsx'
 import Icon from '../components/Icon.jsx'
 import WhatsAppIcon from '../components/WhatsAppIcon.jsx'
 import Combos from '../components/Combos.jsx'
-import { PRODUCTS, DEF_CONTENT, TESTIMONIALS, LOGO } from '../data/catalog.js'
+import { PRODUCTS, CONTENT, SHOP, TESTIMONIALS, LOGO } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
-import { CATEGORIES } from '../lib/categories.js'
+import { categories } from '../lib/categories.js'
 import { telHref } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
 
 const PHOTOS = [['grind', 'center 60%'], ['pour', 'center 30%'], ['spice', 'center']]
 const photo = name => IMG(`local/${name}.jpg`)
-const SLIDES = DEF_CONTENT.slides.filter(s => s.on)
-
-const used = new Set()
-const pick = list => list.filter(p => !used.has(p.id)).slice(0, 8).map(p => (used.add(p.id), p))
 const discount = p => (p.variants[0].mrp - p.variants[0].p) / p.variants[0].mrp
-const TABS = [
-  ['best', 'Best sellers', pick([...PRODUCTS].sort((a, b) => b.reviews - a.reviews))],
-  ['trend', 'New & trending', pick(PRODUCTS.filter(p => p.trending))],
-  ['offer', 'Biggest savings', pick(PRODUCTS.filter(p => p.variants[0].mrp).sort((a, b) => discount(b) - discount(a)))],
-].filter(t => t[2].length)
+/* the three product tabs; a product shows in one of them only */
+function shelves() {
+  const used = new Set()
+  const pick = list => list.filter(p => !used.has(p.id)).slice(0, 8).map(p => (used.add(p.id), p))
+  return [
+    ['best', 'Best sellers', pick([...PRODUCTS].filter(p => p.sold > 0).sort((a, b) => b.sold - a.sold))],
+    ['trend', 'New & trending', pick([...PRODUCTS].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))],
+    ['offer', 'Biggest savings', pick(PRODUCTS.filter(p => p.variants[0].mrp).sort((a, b) => discount(b) - discount(a)))],
+  ].filter(t => t[2].length)
+}
 
 /* drawn pan for categories that have no photo yet (Kitchenware) */
 const Pan = () => (
@@ -39,7 +40,7 @@ function Categories() {
           <Link className="more" to="/shop?c=all">See all {PRODUCTS.length} products</Link>
         </div>
         <ul className="shelves">
-          {CATEGORIES.map(c => (
+          {categories().map(c => (
             <li key={c.slug}>
               <Link className="bay" to={`/shop?c=${c.slug}`}>
                 {/* one of the category's own packs */}
@@ -62,10 +63,12 @@ const AUTO_MS = 4000
 /* Sliding banner: moves on by itself every AUTO_MS, always, until someone presses Pause.
    Arrows, dots and swipes change the slide and restart the count. */
 function Hero() {
-  const [at, setAt] = useState(0)
+  const SLIDES = CONTENT.slides.filter(s => s.on)
+  const [slide, setAt] = useState(0)
+  const at = slide % SLIDES.length
   const [stopped, setStopped] = useState(false)
   const touchX = useRef(null)
-  const { contact } = DEF_CONTENT
+  const { contact } = CONTENT
   const many = SLIDES.length > 1
   const go = n => setAt((n + SLIDES.length) % SLIDES.length)
 
@@ -91,7 +94,7 @@ function Hero() {
         {SLIDES.map((s, k) => {
           const [name, pos] = PHOTOS[k % 3], Heading = k ? 'h2' : 'h1'
           return (
-            <div key={s.h} className={`sl${k === at ? ' on' : ''}${k % 3 ? ' tall' : ''}`}
+            <div key={k} className={`sl${k === at ? ' on' : ''}${k % 3 ? ' tall' : ''}`}
               role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${SLIDES.length}`} aria-hidden={k !== at} inert={k !== at}>
               <div className="ph"><img src={photo(name)} alt="" style={{ objectPosition: pos }} loading={k ? 'lazy' : 'eager'} /></div>
               <div className="tx"><div>
@@ -110,7 +113,7 @@ function Hero() {
       {many && (
         <div className="bnav">
           <button className="ar" type="button" aria-label="Previous banner" onClick={() => go(at - 1)}>‹</button>
-          {SLIDES.map((s, k) => <button key={s.h} type="button" className={'dt' + (k === at ? ' on' : '')} aria-label={`Banner ${k + 1}`} aria-current={k === at} onClick={() => go(k)} />)}
+          {SLIDES.map((s, k) => <button key={k} type="button" className={'dt' + (k === at ? ' on' : '')} aria-label={`Banner ${k + 1}`} aria-current={k === at} onClick={() => go(k)} />)}
           <button className="ar" type="button" aria-label="Next banner" onClick={() => go(at + 1)}>›</button>
           <button className="pp" type="button" aria-label={stopped ? 'Play slideshow' : 'Pause slideshow'} title={stopped ? 'Play' : 'Pause'} onClick={() => setStopped(!stopped)}>
             {stopped
@@ -127,20 +130,21 @@ function Hero() {
 const ORDER_STEPS = [
   { icon: 'jar', title: 'Choose your items', text: <>Pick a category, then press <b>Add to cart</b>.</>, to: '/shop?c=all', go: 'Browse products' },
   { icon: 'bag', title: 'Check your cart', text: 'Change quantities and add a coupon code if you have one.', to: '/cart', go: 'Open cart' },
-  { icon: 'pin', title: 'Give your address', text: 'Verify your mobile number and type where to deliver.', to: '/login', go: 'Log in' },
+  { icon: 'pin', title: 'Give your address', text: 'Sign in with your email and type where to deliver.', to: '/login', go: 'Log in' },
   { icon: 'wallet', title: 'Pay your way', text: 'Cash on delivery, UPI or card, whichever suits you.', to: '/orders', go: 'View my orders' },
 ]
 
 export default function Home() {
   useTitle('')
-  const [tab, setTab] = useState(TABS[0][0])
-  const { contact, about, faq } = DEF_CONTENT
-  const shelf = TABS.find(t => t[0] === tab)[2]
+  const [chosen, setTab] = useState('best')
+  const TABS = shelves()
+  const [tab, , shelf = []] = TABS.find(t => t[0] === chosen) || TABS[0] || []
+  const { contact, about, faq } = CONTENT
 
   return (
     <>
       <Hero />
-      <div className="strip"><ul><li>Cash on delivery</li><li>No added colour or preservatives</li><li>FSSAI licence 11226333000163</li></ul></div>
+      <div className="strip"><ul>{SHOP.cod && <li>Cash on delivery</li>}<li>No added colour or preservatives</li>{SHOP.fssai && <li>FSSAI licence {SHOP.fssai}</li>}</ul></div>
 
       <Categories />
 
@@ -161,7 +165,7 @@ export default function Home() {
           {[
             ['spice', 'Whole cinnamon, cardamom and star anise in a stone mortar', 'Hand-picked spices', 'We choose whole spices, dals and millets with care. Nothing artificial goes in.'],
             ['grind', 'Spices being ground by hand in a traditional stone mortar', 'Roasted & stone ground', 'Roasted slowly and ground in small batches, the way it is done at home.'],
-            ['pour', 'Fresh masala powder pouring from a bowl', 'Packed fresh', 'Packed fresh in small batches, with cash on delivery.'],
+            ['pour', 'Fresh masala powder pouring from a bowl', 'Packed fresh', 'Packed fresh in small batches and sent to your door.'],
           ].map(([img, alt, title, text]) => (
             <figure key={title}><div className="im"><img src={photo(img)} alt={alt} loading="lazy" /></div><figcaption><h3>{title}</h3><p>{text}</p></figcaption></figure>
           ))}

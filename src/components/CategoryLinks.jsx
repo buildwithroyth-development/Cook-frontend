@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import { CATEGORIES } from '../lib/categories.js'
+import { categories } from '../lib/categories.js'
 import { IMG } from '../lib/images.js'
 
 /* The category list shared by the desktop dropdown and the phone menu. */
 export default function CategoryLinks() {
   return (
     <ul className="catlinks">
-      {CATEGORIES.map(c => (
+      {categories().map(c => (
         <li key={c.slug}>
           <Link to={`/shop?c=${c.slug}`}>
             <span className="pic" style={{ '--c': c.color }}>{c.pic ? <img src={IMG(c.pic)} alt="" loading="lazy" /> : c.icon}</span>

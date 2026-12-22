@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { DEF_CONTENT } from '../data/catalog.js'
+import { CONTENT } from '../data/catalog.js'
 import useTitle from '../lib/useTitle.js'
 
 const TABS = [['terms', 'Terms & conditions'], ['privacy', 'Privacy policy'], ['returns', 'Returns & refunds']]
@@ -26,14 +26,14 @@ function toBlocks(source) {
 export default function Policies() {
   useTitle('Policies')
   const { hash } = useLocation()
-  const tab = DEF_CONTENT.pages[hash.slice(1)] ? hash.slice(1) : 'terms'
+  const tab = CONTENT.pages[hash.slice(1)] ? hash.slice(1) : 'terms'
   return (
     <div className="wrap" style={{ paddingBottom: 30 }}>
       <div className="page-h"><h1>Policies</h1></div>
       <div className="tabs">
         {TABS.map(([key, label]) => <Link key={key} to={'#' + key} replace className={tab === key ? 'on' : ''}>{label}</Link>)}
       </div>
-      <div className="panel pol">{toBlocks(DEF_CONTENT.pages[tab])}</div>
+      <div className="panel pol">{toBlocks(CONTENT.pages[tab])}</div>
     </div>
   )
 }

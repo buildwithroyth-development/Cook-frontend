@@ -5,7 +5,8 @@ import { cart, stockOf, category } from '../lib/shop.js'
 import { inr, stars } from '../lib/format.js'
 
 export default function QuickView({ product: p, onClose }) {
-  const [v, setV] = useState(0)
+  const [picked, setV] = useState(0)
+  const v = Math.min(picked, p.variants.length - 1)
   const [qty, setQty] = useState(1)
   const [on, setOn] = useState(false)
   const x = p.variants[v], stock = stockOf(p, v), q = Math.min(qty, Math.max(1, stock))
@@ -30,7 +31,7 @@ export default function QuickView({ product: p, onClose }) {
         <div className="qv-t">
           <small>{category(p.cat)?.name}</small>
           <h2>{p.name}</h2>
-          <div className="stars">{stars(p.rating)} <span className="meta">{p.rating} · {p.reviews} reviews</span></div>
+          <div className="stars">{p.reviews ? <>{stars(p.rating)} <span className="meta">{p.rating} · {p.reviews} review{p.reviews > 1 ? 's' : ''}</span></> : <span className="meta">No reviews yet</span>}</div>
           <div className="qv-p">{inr(x.p)}{x.mrp && <><s>{inr(x.mrp)}</s><em>Save {inr(x.mrp - x.p)}</em></>}</div>
           <p>{p.desc}</p>
           <div className="qv-sz">

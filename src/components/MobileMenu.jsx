@@ -3,14 +3,14 @@ import { Link, useLocation } from 'react-router-dom'
 import CategoryLinks from './CategoryLinks.jsx'
 import Icon from './Icon.jsx'
 import WhatsAppIcon from './WhatsAppIcon.jsx'
-import { DEF_CONTENT } from '../data/catalog.js'
+import { CONTENT } from '../data/catalog.js'
 import { telHref } from '../lib/format.js'
 
 /* The phone menu: slides in from the left with every page and category. */
 export default function MobileMenu({ open, onClose, links, isActive }) {
   const dialog = useRef(null)
   const { pathname, search, hash } = useLocation()
-  const { contact } = DEF_CONTENT
+  const { contact } = CONTENT
 
   useEffect(() => {
     if (open && !dialog.current.open) dialog.current.showModal()

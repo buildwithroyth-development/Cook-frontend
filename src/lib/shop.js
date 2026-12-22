@@ -1,17 +1,20 @@
-/* Cart, wishlist, coupons, stock and orders. All client-side for now. */
-import { PRODUCTS, CATS, COUPONS, byName } from '../data/catalog.js'
-import { get, set, del, EMPTY_LIST, EMPTY_OBJ } from './store.js'
+/* Cart, wishlist, coupons and totals. The cart lives in this browser; prices, stock and coupons
+   come from the API, which checks everything again when the order is placed. */
+import { PRODUCTS, CATS, COMBOS, COUPONS, SHOP } from '../data/catalog.js'
+import { get, set, del, EMPTY_LIST } from './store.js'
+import { saveWishlist } from './account.js'
 import { inr } from './format.js'
 import { toast } from './toast.js'
 
+export const freeAbove = () => SHOP.freeDeliveryAbove
+export const expressFee = () => SHOP.expressFee
 
-export const prod = id => PRODUCTS.find(p => p.id === Number(id))
+export const prod = id => PRODUCTS.find(p => p.id === String(id))
 export const category = slug => CATS.find(c => c.slug === slug)
 
-/* ---- stock: sample figures minus what this browser has ordered ---- */
-export const stockOf = (p, v = 0) => Math.max(0, p.stock[v] - (get('sold', EMPTY_OBJ)[p.id + ':' + v] || 0))
+export const stockOf = (p, v = 0) => Math.max(0, p?.stock[v] ?? 0)
 
-/* ---- cart: [{id, v, q}] ---- */
+/* ---- cart: [{id, v, q}], v is the pack's position in the product's variants ---- */
 const getCart = () => get('cart', EMPTY_LIST)
 const find = (id, v) => getCart().find(x => x.id === id && x.v === v)
 export const qtyInCart = (id, v = 0) => find(id, v)?.q || 0
@@ -36,72 +39,82 @@ export const cart = {
   clear() { set('cart', []); del('coupon') },
 }
 
+/* The products of a combo not yet in the cart (in their standard pack). */
+export const missingFromCombo = c => c.items.filter(id => !qtyInCart(id, 0))
+/* Adds what is missing to complete the combo. All of it or none: part of a combo would not get its price. */
 export const addCombo = combo => {
-  const added = combo.items.map(id => cart.add(id, 0, 1))
-  if (added.every(Boolean)) toast('Combo added to cart ✓')
+  const missing = missingFromCombo(combo)
+  if (missing.some(id => stockOf(prod(id), 0) < 1)) { toast('Sorry, part of this combo is out of stock'); return }
+  missing.forEach(id => cart.add(id, 0, 1))
+  toast('Combo added to cart ✓')
 }
 export const comboWas = c => c.items.reduce((a, id) => a + (prod(id)?.variants[0].p || 0), 0)
 
-/* ---- wishlist ---- */
+/* ---- wishlist: saved to the account when signed in ---- */
 export const wish = {
   toggle(id) {
     const w = get('wish', EMPTY_LIST), on = w.includes(id)
-    set('wish', on ? w.filter(x => x !== id) : [...w, id])
+    saveWishlist(on ? w.filter(x => x !== id) : [...w, id])
     toast(on ? 'Removed from wishlist' : 'Added to wishlist ♥')
   },
-  remove(id) { set('wish', get('wish', EMPTY_LIST).filter(x => x !== id)) },
+  remove(id) { saveWishlist(get('wish', EMPTY_LIST).filter(x => x !== id)) },
 }
 
-/* ---- coupons and totals ---- */
-export const activeCoupons = () => COUPONS.filter(c => c.active)
+/* ---- coupons and totals (the same rules as the API, so the summary matches the bill) ---- */
+export const activeCoupons = () => COUPONS
 
 export function applyCoupon(code) {
-  const c = activeCoupons().find(k => k.code === String(code || '').trim().toUpperCase())
+  const c = COUPONS.find(k => k.code === String(code || '').trim().toUpperCase())
   if (!c) { toast('Invalid or expired coupon'); return false }
   set('coupon', c.code)
-  toast(`Coupon ${c.code} applied`)
+  toast(`Coupon ${c.code} applied${c.firstOrderOnly ? ' (first order only)' : ''}`)
   return true
 }
 
+/* The same rule as the API: every product of a combo in its standard pack earns the combo price,
+   once per complete set; a pack counts towards one combo only, biggest saving first. */
+function comboSavings(lines) {
+  const left = new Map(lines.filter(x => x.v === 0).map(x => [x.id, x.q]))
+  const earned = []
+  COMBOS.filter(c => c.items.every(id => left.has(id)))
+    .map(c => ({ ...c, saving: comboWas(c) - c.price }))
+    .filter(c => c.saving > 0)
+    .sort((a, b) => b.saving - a.saving || a.name.localeCompare(b.name))
+    .forEach(c => {
+      const q = Math.min(...c.items.map(id => left.get(id)))
+      if (q < 1) return
+      c.items.forEach(id => left.set(id, left.get(id) - q))
+      earned.push({ id: c.id, name: c.name, q, saving: c.saving * q })
+    })
+  return earned
+}
+
+/* Lines whose product or pack is no longer sold are left out. */
 export const cartLines = () => getCart().flatMap(x => {
   const p = prod(x.id), variant = p?.variants[x.v]
   return variant ? [{ ...x, p, variant, price: variant.p }] : []
 })
 
-export function totals() {
+export function totals({ express = false } = {}) {
   const L = cartLines(), sub = L.reduce((a, x) => a + x.price * x.q, 0), code = get('coupon', null)
-  let disc = 0, note = ''
+  const combos = comboSavings(L), comboDisc = combos.reduce((a, c) => a + c.saving, 0)
+  const goods = sub - comboDisc // what coupons and free delivery count
+  let disc = 0, shipFree = false, note = ''
   if (code) {
-    const c = activeCoupons().find(k => k.code === code)
+    const c = COUPONS.find(k => k.code === code)
     if (!c) note = 'Invalid or expired coupon'
-    else if (sub < c.min) note = `Add ${inr(c.min - sub)} more to use ${c.code}`
-    else if (c.type === 'percent') disc = Math.min(Math.round(sub * c.value / 100), c.max || Infinity)
-    else disc = c.value
+    else if (c.firstOrderOnly && get('user', null) && get('hasOrdered', false)) note = `${c.code} is only for your first order`
+    else if (goods < c.min) note = `Add ${inr(c.min - goods)} more to use ${c.code}`
+    else if (c.type === 'percent') disc = Math.min(Math.round(goods * c.value / 100), c.max || Infinity)
+    else if (c.type === 'flat') disc = Math.min(c.value, goods)
+    else shipFree = true
   }
-  return { L, sub, disc, total: sub - disc, coupon: note ? null : code, note }
+  const ship = sub === 0 ? 0 : (goods >= SHOP.freeDeliveryAbove || shipFree ? 0 : SHOP.deliveryFee) + (express ? SHOP.expressFee : 0)
+  return { L, sub, combos, comboDisc, goods, disc, ship, total: goods - disc + ship, coupon: note ? null : code, note }
 }
 
-/* ---- orders ---- */
-export function finalizeOrder(order) {
-  const sold = { ...get('sold', EMPTY_OBJ) }
-  order.items.forEach(i => { sold[i.id + ':' + i.v] = (sold[i.id + ':' + i.v] || 0) + i.q })
-  set('sold', sold)
-  set('orders', [order, ...get('orders', EMPTY_LIST)])
-  del('pending')
-  cart.clear()
-}
-
-export const newOrderId = () => 'CWS-' + (10000 + Math.floor(Math.random() * 89999))
-
-/* Two sample orders so "My orders" is not empty in the demo. */
-export function seedOrders() {
-  if (get('orders', null)) return
-  const make = (id, date, status, pay, items) => {
-    const total = items.reduce((a, i) => a + prod(i.id).variants[i.v].p * i.q, 0)
-    return { id, date, status, pay, items, disc: 0, total, name: 'Demo Customer', phone: '9876543210', addr: '12, 4th Cross, Kalyan Nagar, Bangalore 560043' }
-  }
-  set('orders', [
-    make('CWS-10231', '2026-11-18', 'Delivered', 'UPI', [{ id: byName('Ragi Dosa Mix'), v: 0, q: 2 }, { id: byName('Idli Podi'), v: 0, q: 1 }]),
-    make('CWS-10305', '2026-11-29', 'Confirmed', 'COD', [{ id: byName('Sprouted Ragi Malt'), v: 0, q: 1 }, { id: byName('Sambar Powder'), v: 0, q: 2 }]),
-  ])
+/* An order line ({ pid, w, q }) back into a cart line, if the pack is still sold. */
+export function fromLine(line) {
+  const p = prod(line.pid), v = p ? p.variants.findIndex(x => x.w === line.w) : -1
+  return v < 0 ? null : { id: p.id, v, q: line.q }
 }

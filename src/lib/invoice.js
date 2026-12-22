@@ -1,15 +1,9 @@
 /* Tax invoice for an order: a single self-contained A4 HTML file (logo embedded),
    ready to print or "Save as PDF" from the browser. */
-import { prod } from './shop.js'
 import { IMG } from './images.js'
-import { DEF_CONTENT, LOGO } from '../data/catalog.js'
+import { CONTENT, SHOP, LOGO } from '../data/catalog.js'
 
-const SELLER = {
-  name: 'Cook with Sangeetha Masala',
-  gstin: '29BQRPS5424E1ZC',
-  fssai: '11226333000163',
-}
-const PAY_LABEL = { COD: 'Cash on delivery', UPI: 'UPI', Card: 'Credit / Debit card' }
+const PAY_LABEL = { COD: 'Cash on delivery', UPI: 'UPI', Card: 'Credit / Debit card', Netbanking: 'Netbanking', Wallet: 'Wallet', Online: 'Online payment' }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const money = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -44,19 +38,17 @@ async function logoDataUrl() {
 }
 
 export function invoiceHtml(o, logo = '') {
-  const { contact } = DEF_CONTENT
-  const lines = o.items.flatMap(i => {
-    const p = prod(i.id), v = p?.variants[i.v]
-    if (!v) return []
-    const rate = i.price ?? v.p // price saved with the order; older orders fall back to the catalogue price
-    return [{ name: p.name, pack: v.w, q: i.q, rate, amount: rate * i.q }]
-  })
-  const sub = lines.reduce((a, l) => a + l.amount, 0)
+  const { contact } = CONTENT
+  const SELLER = { name: SHOP.storeName, gstin: SHOP.gstin, fssai: SHOP.fssai }
+  // the prices billed when the order was placed
+  const lines = o.lines.map(l => ({ name: l.product, pack: l.w, q: l.q, rate: l.price, amount: l.price * l.q }))
+  const sub = o.sub ?? lines.reduce((a, l) => a + l.amount, 0)
   const disc = o.disc || 0
-  const total = o.total ?? sub - disc
+  const ship = o.ship || 0
+  const total = o.total
   const qty = lines.reduce((a, l) => a + l.q, 0)
-  const paid = o.pay !== 'COD'
-  const invNo = 'INV-' + String(o.id).replace(/^CWS-/, '')
+  const paid = o.paid >= o.total
+  const invNo = 'INV-' + o.id
 
   const rows = lines.map((l, k) => `
       <tr>
@@ -145,11 +137,11 @@ export function invoiceHtml(o, logo = '') {
         <table>
           <tr><td>Invoice no.</td><td>${esc(invNo)}</td></tr>
           <tr><td>Invoice date</td><td>${longDate(o.date)}</td></tr>
-          <tr><td>Order no.</td><td>${esc(o.id)}</td></tr>
+          <tr><td>Order no.</td><td>#${esc(o.id)}</td></tr>
         </table>
       </div>
     </div>
-    <div class="ids"><span>GSTIN: <b>${SELLER.gstin}</b></span><span>FSSAI Lic. No.: <b>${SELLER.fssai}</b></span></div>
+    <div class="ids">${SELLER.gstin ? `<span>GSTIN: <b>${esc(SELLER.gstin)}</b></span>` : ''}${SELLER.fssai ? `<span>FSSAI Lic. No.: <b>${esc(SELLER.fssai)}</b></span>` : ''}</div>
 
     <div class="parties">
       <div class="party">
@@ -162,7 +154,7 @@ export function invoiceHtml(o, logo = '') {
       <div class="party">
         <h3>Payment</h3>
         <p class="nm">${esc(PAY_LABEL[o.pay] || o.pay)}</p>
-        <p>${paid ? 'Paid online in full' : 'To be paid in cash when the order is delivered'}</p>
+        <p>${paid ? 'Paid in full' : 'To be paid in cash when the order is delivered'}</p>
         <span class="stamp ${paid ? 'paid' : 'due'}">${paid ? 'Paid' : 'Payment due on delivery'}</span>
       </div>
     </div>
@@ -182,7 +174,9 @@ export function invoiceHtml(o, logo = '') {
       <div>
         <table class="sum">
           <tr><td>Subtotal (${qty} item${qty === 1 ? '' : 's'})</td><td>${money(sub)}</td></tr>
+          ${(o.combos || []).map(c => `<tr class="save"><td>${esc(c.name)}${c.q > 1 ? ` × ${c.q}` : ''} saving</td><td>− ${money(c.saving)}</td></tr>`).join('')}
           ${disc > 0 ? `<tr class="save"><td>Coupon discount${o.coupon ? ` (${esc(o.coupon)})` : ''}</td><td>− ${money(disc)}</td></tr>` : ''}
+          <tr><td>Delivery${o.express ? ' (express)' : ''}</td><td>${ship ? money(ship) : 'Free'}</td></tr>
           <tr class="grand"><td>Total</td><td>${money(total)}</td></tr>
           <tr class="note"><td colspan="2">Inclusive of all taxes</td></tr>
         </table>
@@ -203,7 +197,7 @@ export async function downloadInvoice(o) {
   const html = invoiceHtml(o, await logoDataUrl())
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
-  a.download = `Invoice-${String(o.id).replace(/^CWS-/, 'INV-')}.html`
+  a.download = `Invoice-INV-${o.id}.html`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Listing from '../components/Listing.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import { DEF_CONTENT } from '../data/catalog.js'
+import { CONTENT } from '../data/catalog.js'
 import { searchProducts } from '../lib/search.js'
 import { telHref } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
@@ -13,7 +13,7 @@ function Results({ query }) {
   const [withIngredients, setWithIngredients] = useState(false)
   const { main, extra, near } = searchProducts(query)
   const pool = withIngredients ? [...main, ...extra] : main.length ? main : extra
-  const { phone } = DEF_CONTENT.contact
+  const { phone } = CONTENT.contact
 
   let note = null
   if (!query) note = 'Type a product name in the search box above, for example sambar, ragi or garlic.'

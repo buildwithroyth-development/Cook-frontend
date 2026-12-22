@@ -4,7 +4,7 @@ import ProductImage from './ProductImage.jsx'
 import { IMG, backImage } from '../lib/images.js'
 import { QuickViewContext } from './quickViewContext.js'
 import { cart, wish, stockOf, qtyInCart, category } from '../lib/shop.js'
-import { useStored, EMPTY_LIST, EMPTY_OBJ } from '../lib/store.js'
+import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
 import { toast } from '../lib/toast.js'
 
@@ -39,7 +39,6 @@ function HoverImage({ product: p }) {
 export default function ProductCard({ product: p }) {
   const quickView = useContext(QuickViewContext)
   const liked = useStored('wish', EMPTY_LIST).includes(p.id)
-  useStored('sold', EMPTY_OBJ)
   const v = p.variants[0], save = v.mrp ? v.mrp - v.p : 0, left = stockOf(p)
   return (
     <article className="pc">
@@ -56,7 +55,7 @@ export default function ProductCard({ product: p }) {
       <div className="pc-body">
         <p className="pc-cat">{category(p.cat)?.name}</p>
         <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
-        <p className="pc-rate"><i aria-hidden="true">★</i> {p.rating.toFixed?.(1) ?? p.rating} <small>({p.reviews} reviews)</small></p>
+        <p className="pc-rate">{p.reviews ? <><i aria-hidden="true">★</i> {p.rating.toFixed(1)} <small>({p.reviews} review{p.reviews > 1 ? 's' : ''})</small></> : <small>{p.offerTag || 'Freshly made'}</small>}</p>
         <p className="pc-price"><b>{inr(v.p)}</b>{save > 0 && <><s>{inr(v.mrp)}</s><em>Save {inr(save)}</em></>}</p>
         <QtyControl product={p} />
       </div>

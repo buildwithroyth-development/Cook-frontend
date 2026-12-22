@@ -9,14 +9,13 @@ import useTitle from '../lib/useTitle.js'
 import ProductCard from '../components/ProductCard.jsx'
 import { PRODUCTS } from '../data/catalog.js'
 
-const POPULAR = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 4)
-
 export default function Cart() {
   useTitle('Cart')
   useStored('cart', EMPTY_LIST)
   const applied = useStored('coupon', null)
   const [code, setCode] = useState(applied || '')
   const t = totals()
+  const popular = [...PRODUCTS].sort((a, b) => b.sold - a.sold).slice(0, 4)
 
   return (
     <div className="wrap">
@@ -25,7 +24,7 @@ export default function Cart() {
         <>
           <div className="empty" style={{ marginBottom: 30 }}><h3>Your cart is empty</h3><p>Add some tasty masalas and mixes.</p><Link className="btn" style={{ marginTop: 14 }} to="/shop?c=all">Start shopping</Link></div>
           <div className="sec-h"><h2>Popular right now</h2><Link className="more" to="/shop?c=all">See all products</Link></div>
-          <div className="grid" style={{ paddingBottom: 30 }}>{POPULAR.map(p => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="grid" style={{ paddingBottom: 30 }}>{popular.map(p => <ProductCard key={p.id} product={p} />)}</div>
         </>
       ) : (
         <div className="two">
@@ -54,7 +53,9 @@ export default function Cart() {
             <div className="chips">{activeCoupons().map(c => <button type="button" className="chip" key={c.code} onClick={() => { setCode(c.code); applyCoupon(c.code) }}>{c.code}</button>)}</div>
             {t.note && <p className="demo">{t.note}</p>}
             <div style={{ marginTop: 12 }}><span>Subtotal</span><span>{inr(t.sub)}</span></div>
+            {t.combos.map(c => <div className="green" key={c.id}><span>{c.name}{c.q > 1 ? ` × ${c.q}` : ''} saving</span><span>− {inr(c.saving)}</span></div>)}
             {t.disc > 0 && <div className="green"><span>Coupon discount ({t.coupon})</span><span>− {inr(t.disc)}</span></div>}
+            <div><span>Delivery</span><span>{t.ship ? inr(t.ship) : <span className="green">FREE</span>}</span></div>
             <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
             <p className="meta">Inclusive of GST</p>
             <Link className="btn block" style={{ marginTop: 14 }} to="/checkout">Proceed to checkout</Link>
