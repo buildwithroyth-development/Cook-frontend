@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { requestCode, verifyCode } from '../lib/account.js'
 import { toast } from '../lib/toast.js'
+import { useForm } from '../lib/form.js'
+import Field from './Field.jsx'
 
 /* Sign in with a 6-digit code sent by email. Used on the login page and inside checkout.
    onDone({ user, needsName }) runs once the code is right. */
-export default function EmailCodeForm({ onDone, compact = false }) {
-  const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
+export default function EmailCodeForm({ onDone }) {
+  const mail = useForm({ email: '' })
+  const otp = useForm({ code: '' })
+  const [failed, setFailed] = useState('')
   const [sentTo, setSentTo] = useState('')
   const [devCode, setDevCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,18 +23,19 @@ export default function EmailCodeForm({ onDone, compact = false }) {
 
   const send = async e => {
     e?.preventDefault()
-    const clean = email.trim().toLowerCase()
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(clean)) return toast('Enter a valid email address')
-    setBusy(true)
+    const data = mail.check()
+    if (!data) return
+    const clean = data.email.toLowerCase()
+    setBusy(true); setFailed('')
     try {
       const result = await requestCode(clean)
       setSentTo(clean)
-      setCode('')
+      otp.reset({ code: '' })
       setDevCode(result.devCode || '')
       setWait(30)
       toast('Code sent. Please check your email.')
     } catch (err) {
-      toast(err.message)
+      setFailed(err.message)
     } finally {
       setBusy(false)
     }
@@ -39,39 +43,38 @@ export default function EmailCodeForm({ onDone, compact = false }) {
 
   const verify = async e => {
     e.preventDefault()
-    if (!/^\d{6}$/.test(code.trim())) return toast('Enter the 6-digit code from the email')
-    setBusy(true)
+    const data = otp.check()
+    if (!data) return
+    setBusy(true); setFailed('')
     try {
-      onDone(await verifyCode(sentTo, code.trim()))
+      onDone(await verifyCode(sentTo, data.code))
     } catch (err) {
-      toast(err.message)
+      setFailed(err.message)
       setBusy(false)
     }
   }
 
+  const problem = failed && <p className="failed" role="alert">{failed}</p>
+
   if (!sentTo) {
     return (
-      <form onSubmit={send} noValidate>
-        <label className="l" htmlFor="em-login">Email address</label>
-        <div style={{ display: 'flex', gap: 8, flexWrap: compact ? 'wrap' : 'nowrap' }}>
-          <input id="em-login" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
-          {compact && <button className="btn sm" disabled={busy}>{busy ? 'Sending…' : 'Send code'}</button>}
-        </div>
-        {!compact && <button className="btn block" style={{ marginTop: 14 }} disabled={busy}>{busy ? 'Sending…' : 'Send login code'}</button>}
+      <form ref={mail.form} onSubmit={send} noValidate>
+        <Field label="Email address" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" {...mail.bind('email')} id="em-login" name="email" />
+        {problem}
+        <button className="btn block" disabled={busy}>{busy ? 'Sending…' : 'Send login code'}</button>
       </form>
     )
   }
 
   return (
-    <form onSubmit={verify} noValidate>
-      <p style={{ color: 'var(--mute)', marginBottom: 10 }}>
-        We sent a 6-digit code to <b style={{ color: 'var(--ink)' }}>{sentTo}</b>. <button type="button" className="lnk" onClick={() => setSentTo('')}>Change</button>
+    <form ref={otp.form} onSubmit={verify} noValidate>
+      <p className="sent">
+        We sent a 6-digit code to <b>{sentTo}</b>. <button type="button" className="lnk" onClick={() => { setSentTo(''); setFailed('') }}>Change</button>
       </p>
-      <label className="l" htmlFor="em-code">Login code</label>
-      <input id="em-code" autoFocus autoComplete="one-time-code" maxLength="6" inputMode="numeric" placeholder="······"
-        style={{ letterSpacing: '.5em', textAlign: 'center', fontSize: '1.3rem' }} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
-      <button className="btn block" style={{ marginTop: 12 }} disabled={busy}>{busy ? 'Checking…' : 'Verify and continue'}</button>
-      <p style={{ marginTop: 10, fontSize: '.9rem', color: 'var(--mute)' }}>
+      <Field label="Login code" className="otp" autoFocus autoComplete="one-time-code" maxLength="6" inputMode="numeric" placeholder="······" {...otp.bind('code', v => v.replace(/\D/g, ''))} />
+      {problem}
+      <button className="btn block" disabled={busy}>{busy ? 'Checking…' : 'Verify and continue'}</button>
+      <p className="resend">
         Did not get it? Check spam, or {wait ? `resend in ${wait}s` : <button type="button" className="lnk" onClick={send}>send a new code</button>}.
       </p>
       {devCode && <p className="demo">Testing on this computer: emails are not sent, so here is the code: <b>{devCode}</b></p>}

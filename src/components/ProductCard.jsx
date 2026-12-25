@@ -23,7 +23,7 @@ function QtyControl({ product }) {
         <span className="step">
           <button type="button" aria-label="Remove one" onClick={() => step(-1)}>−</button>
           <b aria-live="polite">{q}</b>
-          <button type="button" aria-label="Add one" onClick={() => cart.add(product.id)} disabled={q >= max}>+</button>
+          <button type="button" aria-label="Add one" onClick={() => cart.add(product.id, 0, 1, { quiet: true })} disabled={q >= max}>+</button>
         </span>
       ) : <button className="btn sm" onClick={() => cart.add(product.id)}>Add to cart</button>}
     </span>

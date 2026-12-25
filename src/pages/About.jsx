@@ -8,6 +8,7 @@ import { toast } from '../lib/toast.js'
 import WhatsAppIcon from '../components/WhatsAppIcon.jsx'
 import Icon from '../components/Icon.jsx'
 import useTitle from '../lib/useTitle.js'
+import Deco from '../components/Deco.jsx'
 
 const BLANK = { n: '', c: '', t: '' }
 
@@ -49,7 +50,8 @@ export default function About() {
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`
 
   return (
-    <div className="ab">
+    <div className="ab has-dc">
+      <Deco set="story" />
       <div className="wrap">
         <nav className="ab-jump" aria-label="On this page">
           <Link to="/about#about">Our story</Link>
@@ -65,7 +67,7 @@ export default function About() {
             <p>{about.p2}</p>
           </div>
           <div className="ab-photos">
-            <img className="ab-arch" src={IMG('local/grind.jpg')} alt="Spices being ground by hand in a stone mortar" />
+            <img className="ab-arch" src={IMG('local/sangeetha.jpg')} alt="Sangeetha, in a yellow kurta and black chef's cap" />
             <img className="ab-round" src={IMG('local/spice.jpg')} alt="" />
           </div>
         </section>
@@ -74,7 +76,8 @@ export default function About() {
         </ul>
       </div>
 
-      <section id="contact" className="ab-contact" aria-labelledby="ctH">
+      <section id="contact" className="ab-contact has-dc" aria-labelledby="ctH">
+        <Deco set="contact" />
         <div className="wrap">
           <div className="ab-head">
             <p className="kicker">Say hello</p>

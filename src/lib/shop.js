@@ -4,7 +4,7 @@ import { PRODUCTS, CATS, COMBOS, COUPONS, SHOP } from '../data/catalog.js'
 import { get, set, del, EMPTY_LIST } from './store.js'
 import { saveWishlist } from './account.js'
 import { inr } from './format.js'
-import { toast } from './toast.js'
+import { toast, added } from './toast.js'
 
 export const freeAbove = () => SHOP.freeDeliveryAbove
 export const expressFee = () => SHOP.expressFee
@@ -20,14 +20,16 @@ const find = (id, v) => getCart().find(x => x.id === id && x.v === v)
 export const qtyInCart = (id, v = 0) => find(id, v)?.q || 0
 
 export const cart = {
-  /* Returns true when at least one unit was added. */
-  add(id, v = 0, q = 1, message = 'Added to cart ✓') {
+  /* Returns true when at least one unit was added. A pop-up then offers the cart, unless quiet. */
+  add(id, v = 0, q = 1, { quiet = false } = {}) {
     const p = prod(id)
     if (!p) return false
     const have = qtyInCart(id, v), max = stockOf(p, v), next = Math.min(max, have + q)
     if (next <= have) { toast(max ? `Only ${max} in stock` : 'Out of stock'); return false }
     set('cart', have ? getCart().map(x => x.id === id && x.v === v ? { ...x, q: next } : x) : [...getCart(), { id, v, q: next }])
-    toast(next < have + q ? `Only ${max} in stock` : message)
+    const short = next < have + q ? `Only ${max} in stock` : ''
+    if (quiet) toast(short || 'Added to cart ✓')
+    else added({ id, v, name: p.name, note: short })
     return true
   },
   set(id, v, q) {
@@ -45,8 +47,8 @@ export const missingFromCombo = c => c.items.filter(id => !qtyInCart(id, 0))
 export const addCombo = combo => {
   const missing = missingFromCombo(combo)
   if (missing.some(id => stockOf(prod(id), 0) < 1)) { toast('Sorry, part of this combo is out of stock'); return }
-  missing.forEach(id => cart.add(id, 0, 1))
-  toast('Combo added to cart ✓')
+  missing.forEach(id => cart.add(id, 0, 1, { quiet: true }))
+  added({ id: combo.items[0], v: 0, name: combo.name })
 }
 export const comboWas = c => c.items.reduce((a, id) => a + (prod(id)?.variants[0].p || 0), 0)
 

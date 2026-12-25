@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import CouponForm from '../components/CouponForm.jsx'
 import EmailCodeForm from '../components/EmailCodeForm.jsx'
+import Field from '../components/Field.jsx'
+import Icon from '../components/Icon.jsx'
+import { STATES, mobile, useForm } from '../lib/form.js'
 import { SHOP } from '../data/catalog.js'
 import { api } from '../lib/api.js'
 import { orderPlaced } from '../lib/orders.js'
@@ -21,6 +24,11 @@ function Option({ name, checked, onChange, title, note }) {
 }
 
 const blank = user => ({ name: user?.name || '', phone: user?.phone || '', line: '', city: '', state: 'Karnataka', pin: '' })
+const ADDRESS = ['name', 'line', 'city', 'pin', 'state']
+
+function Title({ step, title, note }) {
+  return <header><b className="step-n" aria-hidden="true">{step}</b><div><h2>{title}</h2><p>{note}</p></div></header>
+}
 
 export default function Checkout() {
   useTitle('Checkout')
@@ -32,7 +40,10 @@ export default function Checkout() {
   // checked only on arrival: placing an order empties the cart while this page is still mounted
   const [emptyOnArrival] = useState(() => !cartLines().length)
 
-  const [form, setForm] = useState(() => blank(get('user', null)))
+  const { form, bind, check, reset, clean } = useForm(blank(get('user', null)))
+  const [picked, setPicked] = useState(null) // a saved address id, or 'new'
+  const [failed, setFailed] = useState('')
+  const [asked, setAsked] = useState(false) // the order button has been pressed once
   const online = SHOP.payment !== 'off'
   const [chosen, setPay] = useState(online ? 'Online' : 'COD')
   // the admin can switch cash off (or online payment can stop) while this page is open
@@ -43,22 +54,28 @@ export default function Checkout() {
   if (emptyOnArrival) return <Navigate to="/cart" replace />
 
   const t = totals()
-  const field = key => ({ value: form[key], onChange: e => setForm({ ...form, [key]: e.target.value }) })
+  // the first saved address is chosen until the shopper picks another
+  const chosenAddress = picked === 'new' ? null : saved.find(a => a.id === picked) || saved[0] || null
 
   const signedIn = ({ user: u }) => {
-    setForm(f => ({ ...f, name: f.name || u.name, phone: f.phone || u.phone }))
+    reset({ ...clean, name: clean.name || u.name || '', phone: clean.phone || u.phone || '' })
+    setFailed('')
     toast('Signed in ✓')
   }
-  const fillSaved = e => {
-    const a = saved.find(x => x.id === e.target.value)
-    if (a) setForm({ ...form, name: a.name, line: a.line, city: a.city, state: a.state, pin: a.pin })
-  }
 
-  const place = async () => {
-    if (!user) return toast('Please sign in with your email first')
-    const f = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]))
-    if (!f.name || !f.line || !f.city || !f.state || !/^\d{6}$/.test(f.pin)) return toast('Please complete the address (6-digit pincode)')
-    if (!/^[6-9]\d{9}$/.test(f.phone.replace(/\D/g, ''))) return toast('Enter a 10-digit mobile number for the delivery')
+  const place = async e => {
+    e.preventDefault()
+    setFailed('')
+    setAsked(true)
+    if (!user) {
+      document.getElementById('contact').scrollIntoView({ block: 'center' })
+      document.getElementById('em-login')?.focus({ preventScroll: true })
+      return setFailed('Please sign in with your email first (step 1)')
+    }
+    const data = check(chosenAddress ? ['phone'] : [...ADDRESS, 'phone'])
+    if (!data) return
+    if (!data.phone) return form.current.elements.phone.focus()
+    const { name, line, city, state, pin } = chosenAddress || data
     setBusy(true)
     try {
       const result = await api('/shop/orders', {
@@ -67,60 +84,57 @@ export default function Checkout() {
           items: t.L.map(x => ({ id: x.id, w: x.variant.w, q: x.q })),
           coupon: t.coupon || '',
           pay,
-          phone: f.phone,
-          address: { name: f.name, line: f.line, city: f.city, state: f.state, pin: f.pin },
+          phone: data.phone,
+          address: { name, line, city, state, pin },
         },
       })
       if (result.order) return orderPlaced(result.order, navigate)
       set('pending', result.checkout)
       navigate('/payment')
     } catch (err) {
-      toast(err.message)
+      setFailed(err.message)
       setBusy(false)
     }
   }
 
   return (
-    <div className="wrap">
+    <div className="wrap acc ck">
       <div className="page-h"><h1>Checkout</h1></div>
       <div className="two">
         <div>
-          <div className="box">
-            <h3><span className="stepno">1</span>Contact</h3>
-            {user ? (
-              <p>Signed in as <b>{user.name || user.email}</b>{user.name && <> ({user.email})</>} ✓ <span className="meta">Order updates are emailed here.</span></p>
-            ) : (
-              <>
-                <p style={{ color: 'var(--mute)', marginBottom: 10 }}>Sign in with your email to place the order. We email you a code: no password needed. Your order updates and invoice go to this email.</p>
-                <EmailCodeForm compact onDone={signedIn} />
-              </>
-            )}
-          </div>
+          <section className="card" id="contact">
+            <Title step="1" title="Contact" note={user ? 'Order updates are emailed to you.' : 'We email you a code. No password needed.'} />
+            {user
+              ? <p className="who"><Icon name="check" size={20} /><span>Signed in as <b>{user.name || user.email}</b>{user.name && <> ({user.email})</>}</span></p>
+              : <EmailCodeForm onDone={signedIn} />}
+          </section>
 
-          <div className="box">
-            <h3><span className="stepno">2</span>Delivery address</h3>
+          <form className="card" id="ck" ref={form} onSubmit={place} noValidate>
+            <Title step="2" title="Delivery address" note="Where should we send it?" />
             {saved.length > 0 && (
-              <div style={{ marginBottom: 10 }}>
-                <label className="l" htmlFor="sv">Use a saved address</label>
-                <select id="sv" defaultValue="" onChange={fillSaved}><option value="">Select…</option>{saved.map(a => <option key={a.id} value={a.id}>{a.name}, {a.line}, {a.city}</option>)}</select>
+              <div className="picks" role="radiogroup" aria-label="Delivery address">
+                {saved.map(a => <Option key={a.id} name="addr" checked={chosenAddress?.id === a.id} onChange={() => setPicked(a.id)} title={a.name} note={`${a.line}, ${a.city}, ${a.state} – ${a.pin}`} />)}
+                <Option name="addr" checked={!chosenAddress} onChange={() => setPicked('new')} title="Send to a different address" note="Type a new one below" />
               </div>
             )}
             <div className="fg">
-              <div><label className="l" htmlFor="nm">Full name</label><input id="nm" autoComplete="name" {...field('name')} /></div>
-              <div><label className="l" htmlFor="ph">Mobile number (for the delivery)</label><input id="ph" autoComplete="tel-national" maxLength="10" inputMode="numeric" {...field('phone')} /></div>
-              <div className="full"><label className="l" htmlFor="ln">Address</label><input id="ln" autoComplete="street-address" placeholder="House no., street, area" {...field('line')} /></div>
-              <div><label className="l" htmlFor="ct">City</label><input id="ct" autoComplete="address-level2" {...field('city')} /></div>
-              <div><label className="l" htmlFor="st">State</label><input id="st" autoComplete="address-level1" {...field('state')} /></div>
-              <div><label className="l" htmlFor="pin">Pincode</label><input id="pin" autoComplete="postal-code" maxLength="6" inputMode="numeric" {...field('pin')} /></div>
+              {!chosenAddress && <>
+                <Field wide label="Name of the person receiving" autoComplete="name" maxLength="80" {...bind('name')} />
+                <Field wide label="House number, street, area" autoComplete="street-address" maxLength="200" {...bind('line')} />
+                <Field label="City" autoComplete="address-level2" maxLength="60" {...bind('city')} />
+                <Field label="Pincode" autoComplete="postal-code" inputMode="numeric" maxLength="6" {...bind('pin', v => v.replace(/\D/g, ''))} />
+                <Field wide label="State" autoComplete="address-level1" options={STATES} {...bind('state')} />
+              </>}
+              <Field wide label="Mobile number" hint="we call this for the delivery" prefix="+91" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10 digits" {...bind('phone', mobile)} error={bind('phone').error || (asked && !clean.phone ? 'Enter your mobile number' : '')} />
             </div>
-            <p className="meta" style={{ marginTop: 8 }}>The address is saved to your account for next time.</p>
-          </div>
+            {!chosenAddress && <p className="meta keep">The address is saved to your account for next time.</p>}
+          </form>
 
-          <div className="box">
-            <h3><span className="stepno">3</span>Payment method</h3>
+          <section className="card">
+            <Title step="3" title="Payment" note="How would you like to pay?" />
             {online && <Option name="p" checked={pay === 'Online'} onChange={() => setPay('Online')} title="Pay online" note="UPI (GPay, PhonePe, Paytm), cards and netbanking, through Razorpay" />}
             {SHOP.cod && <Option name="p" checked={pay === 'COD'} onChange={() => setPay('COD')} title="Cash on delivery" note="Pay when your order arrives" />}
-          </div>
+          </section>
         </div>
 
         <div className="box sum">
@@ -133,7 +147,8 @@ export default function Checkout() {
           <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
           <CouponForm code={code} setCode={setCode} ghost />
           {t.note && <p className="demo">{t.note}</p>}
-          <button className="btn block" onClick={place} disabled={busy}>{busy ? 'Placing your order…' : pay === 'COD' ? 'Place order' : `Pay ${inr(t.total)}`}</button>
+          {failed && <p className="failed" role="alert">{failed}</p>}
+          <button className="btn block place" type="submit" form="ck" disabled={busy}>{busy ? 'Placing your order…' : pay === 'COD' ? 'Place order' : `Pay ${inr(t.total)}`}</button>
           <p className="meta" style={{ marginTop: 8 }}>By placing the order you accept our <Link to="/policies#terms" style={{ textDecoration: 'underline' }}>terms</Link>. Prices and stock are confirmed when you place the order.</p>
         </div>
       </div>

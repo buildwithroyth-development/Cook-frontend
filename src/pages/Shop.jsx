@@ -1,11 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import Listing from '../components/Listing.jsx'
-import { CATS, PRODUCTS, SHOP } from '../data/catalog.js'
+import Deco from '../components/Deco.jsx'
+import { CATS, PRODUCTS } from '../data/catalog.js'
 import { category } from '../lib/shop.js'
 import { IMG } from '../lib/images.js'
 import { inr } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
+import { CAT_PHOTOS } from '../lib/categories.js'
 
 export default function Shop() {
   const [params] = useSearchParams()
@@ -14,10 +16,12 @@ export default function Shop() {
   const title = cat ? cat.name : 'All products'
   const pool = cat ? PRODUCTS.filter(p => p.cat === cat.slug) : PRODUCTS
   const rated = pool.filter(p => p.reviews > 0)
-  const all = [{ slug: 'all', name: 'All products', img: SHOP.allImage }, ...CATS]
+  const all = [{ slug: 'all', name: 'All products', img: 'local/spice.jpg' }, ...CATS.map(c => ({ ...c, img: c.img || CAT_PHOTOS[c.slug] }))]
   useTitle(title)
 
   return (
+    <div className="shop-page has-dc">
+    <Deco set="shop" />
     <div className="wrap">
       <div className="crumb"><Link to="/">Home</Link> › <span>{title}</span></div>
       <div className="cat-hero">
@@ -40,6 +44,7 @@ export default function Shop() {
         ))}
       </nav>
       <Listing key={slug} pool={pool} defaultSortLabel="Featured" />
+    </div>
     </div>
   )
 }

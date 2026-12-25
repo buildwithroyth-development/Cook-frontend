@@ -1,0 +1,85 @@
+/* The navbar: a floating ivory card with a sliding green pill on the links. */
+.hdr.float{background:transparent;color:#23302A;border:0;box-shadow:none;padding:14px 16px 0}
+/* on the homepage the space around the card matches the banner until the page is scrolled */
+body:has(.hero.banner) .hdr.float:not(.small){background:#F6F0E1}
+.hdr.float .hdr-in{max-width:1200px;background:#FFFDF7;border:1px solid #EBDFC0;border-radius:36px;box-shadow:0 14px 34px -22px rgba(60,48,10,.45);padding:10px 12px;animation:nav-drop .55s var(--ease-out) backwards;transition:padding .3s var(--ease-out),box-shadow .3s ease}
+@keyframes nav-drop{from{opacity:0;translate:0 -24px}}
+.hdr.float :focus-visible{outline-color:#254A31}
+
+.hdr.float .logo b,.hdr.float .logo small{color:#23302A}
+.hdr.float .logo small{display:none}
+.hdr.float .logo img{width:46px;height:46px;box-shadow:0 0 0 2px #F5B800;transition:rotate .5s var(--ease-out),width .3s var(--ease-out),height .3s var(--ease-out)}
+
+.hdr.float .navl{position:relative;display:flex;align-self:center;gap:0;margin:0;padding:4px;border:0;border-radius:999px;background:#F4EDD9;overflow:visible}
+.hdr.float .navl .pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:linear-gradient(180deg,#3E6B4A,#254A31);opacity:0;transition:translate .38s var(--ease-out),width .38s var(--ease-out),opacity .2s ease}
+.hdr.float .navl a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;box-shadow:none;background:none;color:#23302A;font-size:.95rem;font-weight:600;white-space:nowrap;transition:color .25s ease,scale .14s var(--ease-out)}
+.hdr.float .navl a.lit{color:#fff}
+
+.hdr.float .hsearch input{height:48px;border:1.5px solid #E7DDC2;border-right:0;transition:border-color .2s ease}
+.hdr.float .hsearch button{height:48px;border:1.5px solid #E7DDC2;border-left:0;transition:border-color .2s ease}
+.hdr.float .hsearch input:focus{outline:0}
+.hdr.float .hsearch:focus-within input,.hdr.float .hsearch:focus-within button{border-color:#3E6B4A}
+
+.hdr.float .icons a{color:#23302A}
+.hdr.float .icons a .ico{transition:translate .25s var(--ease-out)}
+.hdr.float .icons a>em,.hdr.float .icons a i{background:#254A31;color:#fff}
+.hdr.float .icons a.cart{background:#F5B800;color:#23302A}
+.hdr.float .icons a.cart em{background:#254A31;color:#fff}
+.hdr.float .burger{color:#23302A}
+@media(hover:hover) and (pointer:fine){
+ .hdr.float .logo:hover img{rotate:-12deg}
+ .hdr.float .icons a:hover{background:none}
+ .hdr.float .icons a.cart:hover{background:#F5B800}
+ .hdr.float .icons a:hover .ico{translate:0 -3px}
+}
+
+@media(min-width:861px){
+ .hdr.float.small{padding-top:8px}
+ .hdr.float.small .hdr-in{padding-top:5px;padding-bottom:5px;box-shadow:0 18px 36px -16px rgba(60,48,10,.55)}
+ .hdr.float.small .logo img{width:40px;height:40px}
+}
+/* five links and a usable search box need 1280px to share one row */
+@media(min-width:1280px){
+ .hdr.float .hdr-in{max-width:1320px;gap:14px}
+ .hdr.float .navl a{padding:0 14px}
+ .hdr.float .hsearch input{padding:0 8px 0 16px}
+}
+@media(min-width:861px) and (max-width:1279px){
+ .hdr.float .hdr-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo search icons" "links links links";row-gap:8px;min-height:0;border-radius:28px}
+ .hdr.float .logo{grid-area:logo}
+ .hdr.float .hsearch{grid-area:search}
+ .hdr.float .icons{grid-area:icons}
+ .hdr.float .navl{grid-area:links;justify-content:space-around}
+ .filters,.two>.sum,.ab-side{top:146px}
+ [id]{scroll-margin-top:146px}
+}
+
+@media(max-width:860px){
+ /* the logo row scrolls away and the search stays; the bottom bar is the menu, so no links up here */
+ .hdr.float .navl{display:none}
+ .hdr.float{top:-65px;padding:8px 10px 0}
+ .hdr.float .hdr-in{grid-template-areas:"menu logo icons" "search search search";border-radius:28px;padding:8px}
+ .hdr.float .logo img{width:40px;height:40px}
+ .hdr.float .icons a.cart{position:relative;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin-left:4px}
+ .hdr.float .icons a.cart em{position:absolute;top:-3px;right:-3px}
+ section[id],div[id]{scroll-margin-top:84px}
+}
+@media(max-width:430px){
+ .hdr.float .logo{gap:7px}
+ .hdr.float .logo img{width:36px;height:36px}
+ .hdr.float .logo b{font-size:.94rem;white-space:nowrap}
+ .hdr.float .icons a{min-width:40px}
+ .hdr.float .icons a.cart{width:42px;min-width:42px}
+}
+@media(max-width:360px){
+ .hdr.float{padding-left:6px;padding-right:6px}
+ .hdr.float .logo b{font-size:.82rem}
+ .hdr.float .logo img{width:32px;height:32px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hdr.float .hdr-in{animation:none}
+ .hdr.float .hdr-in,.hdr.float .logo img,.hdr.float .navl .pill,.hdr.float .icons a .ico{transition:none}
+}
+
+/* saved and cart counts in red, so they are noticed */
+.hdr.float .icons a>em,.hdr.float .icons a.cart em,.tabbar em{background:var(--red);color:#fff;box-shadow:0 0 0 2px #FFFDF7}

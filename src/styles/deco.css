@@ -1,0 +1,47 @@
+/* homepage decoration, always behind the words */
+.has-dc{position:relative;isolation:isolate;overflow:clip}
+.dc{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.dc>*{position:absolute}
+.dc-wave{left:0;width:100%;height:96px}
+.dc-wave .a{fill:rgba(245,184,0,.28)}
+.dc-wave .b{fill:rgba(62,107,74,.15)}
+.dc-wave.foot{bottom:0}
+.dc-wave.head{top:0;height:80px;rotate:180deg}
+.dc-blob{width:320px;height:320px;fill:rgba(245,184,0,.14)}
+.dc-blob.h1{right:-120px;top:40px;width:420px;height:420px}
+.dc-blob.c1{right:-90px;top:-60px;fill:rgba(62,107,74,.09)}
+.dc-blob.c2{left:-110px;bottom:-100px}
+.dc-blob.s1{right:-110px;top:120px;fill:rgba(62,107,74,.09)}
+.dc-blob.o1{left:-130px;top:30px}
+.dc-blob.o2{right:-100px;bottom:-90px;fill:rgba(62,107,74,.09)}
+.dc-blob.f1{right:-90px;top:40px}
+
+/* the spices need the empty margins of a wide screen */
+.dc-seed{display:none;height:auto;filter:drop-shadow(3px 5px 4px rgba(90,60,20,.3))}
+@media(min-width:1360px){
+ .dc-seed{display:block}
+ .dc-seed.h2{left:-95px;bottom:48px;width:190px;rotate:-14deg}
+ .dc-seed.h3{right:-20px;top:70px;width:110px;rotate:12deg}
+ .dc-seed.c3{right:-30px;bottom:6px;width:240px;rotate:-6deg}
+ .dc-seed.c4{right:40px;top:14px;width:110px;rotate:20deg}
+ .dc-seed.c5{left:-95px;top:110px;width:180px;rotate:-20deg}
+ .dc-seed.s2{left:-70px;top:30px;width:230px;rotate:14deg}
+ .dc-seed.s3{right:-60px;top:90px;width:220px;rotate:-18deg}
+ .dc-seed.o3{right:-60px;top:50px;width:200px;rotate:16deg}
+ .dc-seed.o4{left:-80px;bottom:40px;width:220px;rotate:-12deg}
+ .dc-seed.f2{left:40px;top:60px;width:200px;rotate:-10deg}
+ .dc-seed.f3{right:70px;bottom:110px;width:130px;rotate:24deg}
+ .dc-seed.p4{right:10px;top:40px;width:110px;rotate:18deg}
+ .dc-seed.p5{left:-80px;top:420px;width:210px;rotate:12deg}
+ .dc-seed.p6{right:-70px;top:760px;width:210px;rotate:-14deg}
+ .dc-seed.p7{left:-90px;bottom:120px;width:200px;rotate:-10deg}
+}
+@media(max-width:600px){.dc-wave{height:56px}.dc-wave.head{height:44px}.dc-blob{scale:.6}}
+.shop-page,.page-dc{padding-bottom:64px}
+.page-dc{min-height:70vh}
+@media(min-width:1360px){.dc-seed.q1{right:-60px;top:380px;width:200px;rotate:16deg}}
+.dc-blob.p1{right:-130px;top:-50px;width:360px;height:360px}
+.dc-blob.p2{left:-160px;top:620px;fill:rgba(62,107,74,.09)}
+.dc-blob.p3{right:-150px;bottom:180px}
+/* these pages have text close to the left margin, so the spices sit further out */
+@media(min-width:1360px){.page-dc .dc-seed.p5,.shop-page .dc-seed.p5,.ab .dc-seed.p5,.ab .dc-seed.o4{left:-140px}.ab .dc-seed.p7{left:-130px}}

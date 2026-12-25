@@ -1,0 +1,168 @@
+/* Palette and comfort for older shoppers. Loaded last.
+   60% ivory, 30% pine green, 10% gold. Gold carries dark text; on pine a lighter gold is used. */
+:root{--gold-on-dark:#F7C948;--on-gold:#1E1704;--soft:#55635A;--mute:var(--soft)}
+html{font-size:18px}
+
+/* gold words on pine */
+.navl a:hover,.navl a.on,.hero h1 em,.hero h2 em,.craft .kicker,.cpn-off b,.ftr a:hover{color:var(--gold-on-dark)}
+.navl a.on{border-bottom-color:var(--gold-on-dark)}
+.hdr :focus-visible,.hero :focus-visible,.ftr :focus-visible,.craft :focus-visible{outline-color:var(--gold-on-dark)}
+.icons a i,.icons em{color:var(--on-gold)}
+@media(min-width:601px){.icons a.cart{color:var(--on-gold)}}
+
+/* one main action colour: pine. Gold is kept for the few things that must stand out. */
+.btn{min-height:52px;border-radius:12px}
+.btn.sm{min-height:46px;font-size:.92rem}
+.btn:not(.alt):not(.ghost):not(:disabled){background:var(--green2)}
+.btn:not(.alt):not(.ghost):not(:disabled):hover{background:#183423}
+.hero .btn:not(.ghost):not(.alt):not(:disabled){background:var(--gold);color:var(--on-gold)}
+.hero .btn:not(.ghost):not(.alt):not(:disabled):hover{background:var(--gold2)}
+
+/* nothing important is small */
+.meta,.pc-cat,.pc-rate,.pc-rate small,.pc-price s{font-size:.9rem}
+.pc-price em{font-size:.88rem}
+.pc-price b{font-size:1.5rem}
+.pc{border-radius:14px}
+input,select,textarea{min-height:52px;border-color:#6F7F73}
+.hsearch input{min-height:0;align-self:stretch}
+
+/* words under the header icons */
+@media(min-width:861px){
+ .icons a:not(.cart){flex-direction:column;justify-content:center;gap:2px;min-width:64px;min-height:52px;border-radius:12px;line-height:1.1}
+ .icons a:not(.cart) span{display:block;font-size:.78rem;font-weight:600}
+ .icons a:not(.cart) i{width:24px;height:24px;font-size:.75rem}
+ .icons a:not(.cart) em{right:8px}
+}
+@media(max-width:600px){
+ html{font-size:17px}
+ .pc-price b{font-size:1.3rem}
+}
+
+/* low stock: gold, not an alarming red */
+.pc-few{background:var(--gold);color:var(--on-gold)}
+
+/* phones: the last of the very small print */
+@media(max-width:600px){
+ .pc-few{font-size:.76rem}
+ .tabbar a,.tabbar em,.icons em{font-size:.74rem}
+ .ftr small,.ftr .copy,.ftr .bot,.ftr .bot p{font-size:.8rem}
+}
+
+/* ===== buttons: pill shaped, lit from above, one soft shadow ===== */
+.btn{border-radius:999px;letter-spacing:.005em;transition:transform .16s var(--ease-out),box-shadow .2s ease,filter .15s ease,background-color .15s ease}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:not(.alt):not(.ghost):not(:disabled),.hsearch button .ico{
+ background:linear-gradient(180deg,#3E6B4A,#284F35);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px -10px rgba(24,52,35,.7)}
+.btn.alt:not(:disabled),.hero .btn:not(.ghost):not(.alt):not(:disabled),.icons a.cart{
+ background:linear-gradient(180deg,#FACB4E,#E9AC16);color:var(--on-gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -10px rgba(120,84,4,.65)}
+.btn.ghost{border-width:1.5px}
+@media(hover:hover) and (pointer:fine){
+ .btn:hover:not(:disabled),.icons a.cart:hover{filter:brightness(1.07)}
+}
+/* quantity: a calm pill with two round keys */
+.step{background:#fff;border:1.5px solid #C9BC9C;min-height:52px;padding:3px}
+.step button{width:44px;height:44px;flex:none;border-radius:50%;background:#F1E9D6;color:#254A31}
+.step button:hover{background:#E9DFC4}
+
+/* ===== the bar ===== */
+.hdr{background:linear-gradient(180deg,#356043,#284F35);border-bottom:1px solid rgba(245,184,0,.5);box-shadow:0 14px 30px -22px rgba(24,52,35,.9)}
+.hsearch input{height:50px;border-radius:999px 0 0 999px;padding-left:22px}
+.hsearch button{height:50px;width:54px;border-radius:0 999px 999px 0}
+.hsearch button .ico{border-radius:50%;width:22px;height:22px;padding:9px}
+.icons a.cart{border-radius:999px;min-height:50px}
+@media(min-width:861px){
+ /* current page: a soft pill, easier to see than a thin line */
+ .navl{gap:4px}
+ .navl a{align-self:center;min-height:44px;padding:0 15px;border:0;border-radius:999px;font-size:.92rem}
+ .navl a:hover{background:rgba(251,248,240,.1)}
+ .navl a.on{background:rgba(245,184,0,.16);box-shadow:inset 0 0 0 1px rgba(245,184,0,.55)}
+ .icons a:not(.cart){border-radius:16px}
+}
+@media(max-width:600px){
+ .hsearch input,.hsearch button{height:48px}
+ .hsearch button .ico{padding:8px}
+ .icons a.cart{background:none;box-shadow:none;color:#FBF8F0}
+ /* bottom bar: the current tab sits in a pill */
+ .tabbar{border-top:1px solid #E7E0CF;box-shadow:0 -10px 24px -18px rgba(24,52,35,.55)}
+ .tabbar a{margin:5px 3px;border-radius:16px;min-height:56px}
+ .tabbar a.on{background:#254A31;color:#F7C948}
+}
+
+/* keep the search box roomy beside the links */
+@media(min-width:1151px){
+ .hdr .hdr-in{max-width:1320px;gap:16px}
+ .navl a{padding:0 12px}
+}
+@media(min-width:1151px) and (max-width:1300px){
+ .logo small{display:none}
+}
+
+/* header: soft gold and green orbs glowing behind the bar */
+.hdr{background:
+ radial-gradient(circle 130px at 12% -10%,rgba(245,184,0,.55),transparent 70%),
+ radial-gradient(circle 170px at 46% 130%,rgba(105,168,124,.6),transparent 70%),
+ radial-gradient(circle 140px at 74% -20%,rgba(247,201,72,.4),transparent 70%),
+ radial-gradient(circle 120px at 97% 110%,rgba(105,168,124,.55),transparent 70%),
+ #254A31}
+
+/* ===== the homepage banner with spoons of masala ===== */
+.hero.banner{background:#F6F0E1;color:#23302A}
+.bn-stage{display:grid;touch-action:pan-y pinch-zoom}
+/* all banners share one spot; the old one leaves quickly, then the next fades in, so words never overlap */
+.bn-slide{grid-area:1/1;min-width:0;display:grid;align-items:center;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.bn-slide.on{opacity:1;visibility:visible;transition:opacity .6s ease .2s,visibility 0s}
+.bn-stage img{-webkit-user-drag:none}
+.banner .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;width:100%;padding-top:32px;padding-bottom:20px}
+.hero.banner h1,.hero.banner h2,.hero.banner p{color:#23302A}
+.hero.banner h1,.hero.banner h2{font-weight:600}
+.hero.banner h1 em,.hero.banner h2 em{color:#8A5A00}
+.hero.banner .bn-eye{max-width:none;margin:0 0 14px;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.hero.banner .bn-eye{color:#3E6B4A}
+.hero.banner .btn:not(.ghost):not(.alt):not(:disabled){background:linear-gradient(180deg,#3E6B4A,#254A31);color:#fff}
+.hero.banner .btn.ghost{background:transparent;color:#254A31;border:1.5px solid #254A31}
+.hero.banner :focus-visible{outline-color:#254A31}
+
+.bn-spoons{justify-self:center;width:100%;max-width:560px;height:auto}
+/* Sangeetha's photo */
+.bn-photo{justify-self:center;width:100%;max-width:500px;height:auto;border-radius:28px;border:6px solid #FFFDF7;box-shadow:0 24px 44px -24px rgba(60,48,10,.55)}
+/* packs standing on a warm round of light, in the same space the spoons take */
+.bn-packs{justify-self:center;display:flex;justify-content:center;align-items:center;width:100%;max-width:560px;aspect-ratio:1374/1145;
+ background:radial-gradient(closest-side,#FFFDF7 0 46%,#F6E3A8 72%,rgba(245,184,0,.22) 88%,transparent 89%)}
+.bn-packs img{width:36%;height:auto;max-height:76%;object-fit:contain;filter:drop-shadow(0 18px 16px rgba(60,48,10,.28))}
+.bn-packs img+img{margin-left:-6%}
+.bn-packs.n3 img:nth-child(1){rotate:-7deg;translate:0 4%}
+.bn-packs.n3 img:nth-child(2){z-index:1;width:42%;max-height:84%}
+.bn-packs.n3 img:nth-child(3){rotate:7deg;translate:0 4%}
+.bn-packs.n2 img{width:42%}
+.bn-packs.n2 img:nth-child(1){rotate:-6deg}
+.bn-packs.n2 img:nth-child(2){rotate:6deg}
+/* arrows, one mark for each banner, and a stop button */
+.bn-ctl{display:flex;justify-content:center;align-items:center;gap:10px;padding:0 16px 26px}
+.bn-arrow{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid #254A31;border-radius:50%;color:#254A31;background:#FFFDF7;transition:background-color .15s ease,scale .14s var(--ease-out)}
+.bn-arrow:active{scale:.95}
+.bn-arrow.prev .ico{rotate:90deg}
+.bn-arrow.next .ico{rotate:-90deg}
+.bn-dots{display:flex}
+.bn-dots button{display:grid;place-items:center;min-width:34px;height:44px}
+.bn-dots button::before{content:"";width:12px;height:12px;border-radius:99px;background:#C9BD97;transition:width .2s var(--ease-out),background-color .2s ease}
+.bn-dots button.on::before{width:28px;background:#254A31}
+/* while it is moving by itself, the current mark fills up until the next banner */
+.bn-dots button{position:relative}
+.bn-ctl.auto .bn-dots button.on::before{background:#C9BD97}
+.bn-ctl.auto .bn-dots button.on::after{content:"";position:absolute;left:calc(50% - 14px);top:calc(50% - 6px);width:28px;height:12px;border-radius:99px;background:#254A31;clip-path:inset(0 100% 0 0 round 99px);animation:bn-fill var(--wait) linear forwards}
+@keyframes bn-fill{to{clip-path:inset(0 0 0 0 round 99px)}}
+@media(hover:hover){.bn-arrow:hover{background:#F4EDD9}}
+
+@media(max-width:760px){
+ /* picture first and no small heading or call button, so the arrows stay on the first screen */
+ .banner .wrap{grid-template-columns:1fr;gap:10px;padding-top:10px;padding-bottom:10px}
+ .bn-slide{align-items:start}
+ /* the arrows sit just under the picture, which is the same height on every slide */
+ .bn-spoons,.bn-packs,.bn-photo{order:-1;width:270px;height:225px;margin-bottom:52px}
+ .bn-photo{object-fit:cover;border-radius:20px;border-width:4px}
+ .hero.banner .bn-eye,.hero.banner .bn-call{display:none}
+ .bn-ctl{position:absolute;top:240px;left:0;right:0;gap:6px;padding:0}
+}
+
+/* ===== Sangeetha, on the homepage and the story page ===== */
+.ab-photos .ab-arch{object-position:50% 0}

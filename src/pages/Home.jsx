@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard.jsx'
 import Icon from '../components/Icon.jsx'
 import WhatsAppIcon from '../components/WhatsAppIcon.jsx'
 import Combos from '../components/Combos.jsx'
-import { PRODUCTS, CONTENT, SHOP, TESTIMONIALS, LOGO } from '../data/catalog.js'
+import Deco from '../components/Deco.jsx'
+import HeroCarousel from '../components/HeroCarousel.jsx'
+import { PRODUCTS, COMBOS, CONTENT, SHOP, TESTIMONIALS } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
 import { categories } from '../lib/categories.js'
 import { telHref } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
 
-const PHOTOS = [['grind', 'center 60%'], ['pour', 'center 30%'], ['spice', 'center']]
 const photo = name => IMG(`local/${name}.jpg`)
 const discount = p => (p.variants[0].mrp - p.variants[0].p) / p.variants[0].mrp
 /* the three product tabs; a product shows in one of them only */
@@ -32,15 +33,18 @@ const Pan = () => (
 )
 
 function Categories() {
+  const stocked = categories().filter(c => c.count) // an empty shelf is not shown
+  if (!stocked.length) return null
   return (
-    <section className="cats" aria-labelledby="cH">
+    <section className="cats has-dc" aria-labelledby="cH">
+      <Deco set="shelves" />
       <div className="wrap">
         <div className="sec-h">
           <div><span className="kicker">Our shelves</span><h2 id="cH">What would you like to cook?</h2><p>Pick a shelf to see everything on it.</p></div>
           <Link className="more" to="/shop?c=all">See all {PRODUCTS.length} products</Link>
         </div>
         <ul className="shelves">
-          {categories().map(c => (
+          {stocked.map(c => (
             <li key={c.slug}>
               <Link className="bay" to={`/shop?c=${c.slug}`}>
                 {/* one of the category's own packs */}
@@ -58,74 +62,18 @@ function Categories() {
   )
 }
 
-const AUTO_MS = 6000
+/* how a pack is made: picture, what it shows, step, one line */
+const OLD_WAY = [
+  ['pick', 'Hands sorting chillies, coriander and cinnamon on a brass plate', 'Hand-picked spices', 'Whole spices, dals and millets. Nothing artificial.'],
+  ['grind', 'Hands grinding masala on a stone', 'Roasted & stone ground', 'Slow roasted, ground in small batches.'],
+  ['pack', 'Spooning masala powder into a paper pouch', 'Packed fresh', 'Packed in small batches, sent to your door.'],
+]
 
-/* Sliding banner: moves on by itself every AUTO_MS, always.
-   Arrows, dots and swipes change the slide and restart the count. */
-function Hero() {
-  const SLIDES = CONTENT.slides.filter(s => s.on)
-  const [slide, setAt] = useState(0)
-  const at = slide % SLIDES.length
-  const touchX = useRef(null)
-  const { contact } = CONTENT
-  const many = SLIDES.length > 1
-  const go = n => setAt((n + SLIDES.length) % SLIDES.length)
-
-  useEffect(() => {
-    if (!many) return
-    const t = setTimeout(() => go(at + 1), AUTO_MS)
-    return () => clearTimeout(t)
-  }, [at, many]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const swipe = {
-    onTouchStart: e => { touchX.current = e.touches[0].clientX },
-    onTouchEnd: e => {
-      if (touchX.current === null) return
-      const dx = e.changedTouches[0].clientX - touchX.current
-      touchX.current = null
-      if (Math.abs(dx) > 45) go(at + (dx < 0 ? 1 : -1))
-    },
-  }
-
-  return (
-    <section className="hero" aria-roledescription="carousel" aria-label="Featured">
-      <div className="track" style={{ transform: `translateX(${-100 * at}%)` }} {...swipe}>
-        {SLIDES.map((s, k) => {
-          const [name, pos] = PHOTOS[k % 3], Heading = k ? 'h2' : 'h1'
-          return (
-            <div key={k} className={`sl${k === at ? ' on' : ''}${k % 3 ? ' tall' : ''}`}
-              role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${SLIDES.length}`} aria-hidden={k !== at} inert={k !== at}>
-              <div className="ph"><img src={photo(name)} alt="" style={{ objectPosition: pos }} loading={k ? 'lazy' : 'eager'} /></div>
-              <div className="tx"><div>
-                {/* words between *stars* are the accent */}
-                <Heading>{s.h.split('*').map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}</Heading>
-                <p>{s.p.replace(/<\/?b>/g, '')}</p>
-                <div className="cta">
-                  <Link className="btn" to={s.link}>{s.btn}</Link>
-                  <a className="btn ghost" href={telHref(contact.phone)}><Icon name="phone" size={18} /> Call {contact.phone}</a>
-                </div>
-              </div></div>
-            </div>
-          )
-        })}
-      </div>
-      {many && (
-        <div className="bnav">
-          <button className="ar" type="button" aria-label="Previous banner" onClick={() => go(at - 1)}><Icon name="prev" size={22} /></button>
-          {SLIDES.map((s, k) => <button key={k} type="button" className={'dt' + (k === at ? ' on' : '')} aria-label={`Banner ${k + 1}`} aria-current={k === at} onClick={() => go(k)} />)}
-          <button className="ar" type="button" aria-label="Next banner" onClick={() => go(at + 1)}><Icon name="next" size={22} /></button>
-        </div>
-      )}
-    </section>
-  )
-}
-
-/* the four steps of an order, each one opening the page where it happens */
 const ORDER_STEPS = [
   { icon: 'jar', title: 'Choose your items', text: <>Pick a category, then press <b>Add to cart</b>.</>, to: '/shop?c=all', go: 'Browse products' },
   { icon: 'bag', title: 'Check your cart', text: 'Change quantities and add a coupon code if you have one.', to: '/cart', go: 'Open cart' },
   { icon: 'pin', title: 'Give your address', text: 'Sign in with your email and type where to deliver.', to: '/login', go: 'Log in' },
-  { icon: 'wallet', title: 'Pay your way', text: 'Cash on delivery, UPI or card, whichever suits you.', to: '/orders', go: 'View my orders' },
+  { icon: 'wallet', title: 'Pay your way', to: '/orders', go: 'View my orders' },
 ]
 
 export default function Home() {
@@ -134,15 +82,24 @@ export default function Home() {
   const TABS = shelves()
   const [tab, , shelf = []] = TABS.find(t => t[0] === chosen) || TABS[0] || []
   const { contact, about, faq } = CONTENT
+  // says only what the checkout really offers today
+  const payText = SHOP.payment === 'off' ? 'Pay cash when your order arrives.'
+    : SHOP.cod ? 'Cash on delivery, UPI or card, whichever suits you.' : 'UPI or card, whichever suits you.'
 
   return (
     <>
-      <Hero />
-      <div className="strip"><ul>{SHOP.cod && <li>Cash on delivery</li>}<li>No added colour or preservatives</li>{SHOP.fssai && <li>FSSAI licence {SHOP.fssai}</li>}</ul></div>
+      <HeroCarousel />
+      <ul className="promises">
+        {[SHOP.cod && ['wallet', 'Cash on delivery', 'Pay when your order arrives'],
+          ['leaf', 'Nothing artificial', 'No added colour or preservatives'],
+          SHOP.fssai && ['shield', 'FSSAI licensed', `Licence ${SHOP.fssai}`]].filter(Boolean).map(([icon, title, line]) => (
+          <li key={title}><i><Icon name={icon} size={28} /></i><div><b>{title}</b><span>{line}</span></div></li>
+        ))}
+      </ul>
 
       <Categories />
 
-      <section className="blk tint shop" aria-labelledby="pH"><div className="wrap">
+      <section className="blk tint shop has-dc" aria-labelledby="pH"><Deco set="favourites" /><div className="wrap">
         <div className="head"><span className="kicker">Loved at home</span><h2 id="pH">Our kitchen favourites</h2><p>Press <b>Add to cart</b>, then use <b>−</b> and <b>+</b> to change how many.</p></div>
         <div className="ptabs" role="group" aria-label="Choose products to show">
           {TABS.map(([key, label]) => <button type="button" key={key} className={key === tab ? 'on' : ''} aria-pressed={key === tab} onClick={() => setTab(key)}>{label}</button>)}
@@ -154,26 +111,26 @@ export default function Home() {
       </div></section>
 
       <section className="craft" aria-labelledby="crH"><div className="wrap">
-        <div className="ttl"><span className="kicker">The old way</span><h2 id="crH">From our stone mortar to your kitchen</h2><p>The slow, traditional way, so every pack tastes like home.</p></div>
-        <div className="cards">
-          {[
-            ['spice', 'Whole cinnamon, cardamom and star anise in a stone mortar', 'Hand-picked spices', 'We choose whole spices, dals and millets with care. Nothing artificial goes in.'],
-            ['grind', 'Spices being ground by hand in a traditional stone mortar', 'Roasted & stone ground', 'Roasted slowly and ground in small batches, the way it is done at home.'],
-            ['pour', 'Fresh masala powder pouring from a bowl', 'Packed fresh', 'Packed fresh in small batches and sent to your door.'],
-          ].map(([img, alt, title, text]) => (
-            <figure key={title}><div className="im"><img src={photo(img)} alt={alt} loading="lazy" /></div><figcaption><h3>{title}</h3><p>{text}</p></figcaption></figure>
+        <div className="ttl"><span className="kicker">The old way</span><h2 id="crH">From our stone mortar to your kitchen</h2></div>
+        <ol className="plates">
+          {OLD_WAY.map(([img, alt, title, text], i) => (
+            <li key={title}>
+              <div className="rim"><img src={photo(img)} alt={alt} width="264" height="264" loading="lazy" /></div>
+              <span className="num" aria-hidden="true">{i + 1}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div></section>
 
-      <section className="blk" id="combos"><div className="wrap">
+      {COMBOS.length > 0 && <section className="blk" id="combos"><div className="wrap">
         <div className="sec-h"><div><h2>Combo packs</h2><p>Bundle your favourites and save more</p></div><Link className="more" to="/offers">All offers &amp; coupons</Link></div>
         <Combos />
-      </div></section>
+      </div></section>}
 
       <section className="blk tint story" aria-labelledby="sH"><div className="wrap in">
         <div>
-          
           <span className="kicker">Manakka manakka</span>
           <h2 id="sH">Meet Sangeetha</h2>
           <p>{about.p1}</p><p>{about.p2}</p>
@@ -181,12 +138,12 @@ export default function Home() {
           <Link className="btn" to="/about#about">Read our story</Link>
         </div>
         <div className="frame">
-          <img className="lg" src={IMG(LOGO)} alt="Cook with Sangeetha logo" />
+          <img className="cook" src={photo('sangeetha')} alt="Sangeetha, in a yellow kurta and black chef's cap" width="410" height="560" loading="lazy" />
           {TESTIMONIALS.map(([name, text]) => <blockquote key={text}>“{text}”<cite>{name}, feedback on cookwithsangeetha.com</cite></blockquote>)}
         </div>
       </div></section>
 
-      <section className="blk" aria-labelledby="hH"><div className="wrap">
+      <section className="blk has-dc" aria-labelledby="hH"><Deco set="order" /><div className="wrap">
         <div className="ttl"><span className="kicker">Four easy steps</span><h2 id="hH">How to order</h2></div>
         <ol className="steps">
           {ORDER_STEPS.map((step, i) => (
@@ -195,7 +152,7 @@ export default function Home() {
                 <span className="dot"><Icon name={step.icon} size={30} /><i aria-hidden="true">{i + 1}</i></span>
                 <span className="what">
                   <h3>{step.title}</h3>
-                  <p>{step.text}</p>
+                  <p>{step.text || payText}</p>
                   <span className="go">{step.go} <Icon name="arrow" size={16} /></span>
                 </span>
               </Link>
@@ -209,7 +166,7 @@ export default function Home() {
         </div>
       </div></section>
 
-      <section className="blk tint faq" aria-labelledby="fH"><div className="wrap faqw">
+      <section className="blk tint faq has-dc" aria-labelledby="fH"><Deco set="faq" /><div className="wrap faqw">
         <div className="ttl"><h2 id="fH">Common questions</h2></div>
         {faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
         <p style={{ textAlign: 'center', margin: '20px auto 0' }}><Link className="btn ghost" to="/about#contact">Still need help? Contact us</Link></p>

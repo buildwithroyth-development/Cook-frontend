@@ -1,19 +1,4 @@
-/* Shop and search pages: category pills, the product count line and the page numbers. Loaded last. */
-
-/* ----- slimmer banner ----- */
-.cat-hero{padding-top:34px;padding-bottom:34px}
-.cat-hero h1{font-weight:500}
-
-/* ----- category pills: all of them in one framed box, wrapping onto a second row if needed ----- */
-.chipbar{display:flex;flex-wrap:wrap;gap:10px;overflow:visible;padding:16px;margin-bottom:22px;background:var(--beige);border:1px solid var(--line);border-radius:18px}
-.chipbar a{flex:0 1 auto;flex-direction:row;gap:9px;min-height:46px;padding:5px 18px 5px 5px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:.9rem;font-weight:600;white-space:nowrap;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
-.chipbar i,.chipbar i:hover{width:36px;height:36px;box-shadow:none;scale:none;transition:none}
-.chipbar i b{font-size:.72rem;letter-spacing:.02em}
-.chipbar .emo{font-size:1.25rem}
-@media(hover:hover){.chipbar a:hover{border-color:var(--green);color:var(--green)}.chipbar a:hover i{box-shadow:none}}
-.chipbar a.on,.chipbar a.on:hover{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-.chipbar a.on i{box-shadow:0 0 0 2px var(--gold)}
-@media(max-width:600px){.chipbar{gap:8px;padding:12px}.chipbar a{padding-right:14px;font-size:.86rem}}
+/* Shop and search pages: the product count line and the page numbers. Loaded last. */
 
 /* ----- count line ----- */
 .toolbar{padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--line)}

@@ -20,7 +20,7 @@ export default function Orders() {
   const reorder = order => {
     const lines = order.lines.map(fromLine).filter(Boolean)
     if (!lines.length) return toast('These products are no longer sold')
-    lines.forEach(l => cart.add(l.id, l.v, l.q, 'Added to cart ✓'))
+    lines.forEach(l => cart.add(l.id, l.v, l.q, { quiet: true }))
     if (lines.length < order.lines.length) toast('Some items are no longer sold and were left out')
     navigate('/cart')
   }

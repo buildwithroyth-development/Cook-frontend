@@ -28,31 +28,15 @@ h3{letter-spacing:-.01em}
 
 /* banner: the accent words in turmeric italic, and a kolam border along the bottom */
 .hero h1 em,.hero h2 em{font-style:italic;font-weight:500;color:var(--gold)}
-.strip{position:relative;font-weight:700}
-.strip::before,.craft::before,.ftr::before{content:"";display:block;height:24px;background:var(--gold);-webkit-mask:var(--kolam) center/44px 24px repeat-x;mask:var(--kolam) center/44px 24px repeat-x}
-.strip::before{position:absolute;left:0;right:0;top:-24px;z-index:2;pointer-events:none}
 
 .price,.bigprice,.pc-price b,.combo-price b{font-family:var(--sans);font-weight:800;font-variant-numeric:lining-nums tabular-nums}
 
 .blk.tint,.tint{background:radial-gradient(circle,rgba(86,117,93,.11) 1.2px,transparent 1.6px) 0 0/22px 22px,var(--beige)}
 
 /* the slow-made section */
-.craft{position:relative;padding-top:56px;background:radial-gradient(ellipse 80% 60% at 50% 0,var(--green) 0,var(--leaf2) 70%)}
-.craft::before{position:absolute;left:0;right:0;top:12px;opacity:.55}
-.craft figure{border:1px solid rgba(232,217,181,.35);border-radius:999px 999px 18px 18px}
-.craft figure .im{aspect-ratio:1}
-.craft figcaption{text-align:center}
-.ftr::before{opacity:.75}
+.craft{padding:40px 0 44px;background:radial-gradient(rgba(245,184,0,.16) 1.6px,transparent 2px) 0 0/26px 26px,radial-gradient(ellipse 60% 75% at 50% 55%,var(--green),transparent),var(--leaf2)}
 
 /* about: the portrait leads */
-.frame .lg{width:180px;height:180px}
 .story .frame{border:1px solid var(--line);box-shadow:0 0 0 8px #FFFFFF,0 0 0 9px var(--gold),0 26px 50px -20px rgba(52,73,58,.35)}
-
-/* a little life, only where a mouse is used */
-@media(hover:hover){
- .craft figure img{transition:transform .35s var(--ease-out)}
- .craft figure:hover img{transform:scale(1.04)}
-}
-@media(max-width:600px){.kicker{font-size:1.35rem}.craft figure{border-radius:160px 160px 18px 18px}}
-@media(prefers-reduced-motion:reduce){.craft figure img{transition:none}.craft figure:hover img{transform:none}}
+@media(max-width:600px){.kicker{font-size:1.35rem}}
 

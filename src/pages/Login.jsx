@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import EmailCodeForm from '../components/EmailCodeForm.jsx'
+import Field from '../components/Field.jsx'
+import { mobile, useForm } from '../lib/form.js'
 import Icon from '../components/Icon.jsx'
 import { LOGO } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
@@ -20,8 +22,8 @@ export default function Login() {
   // Only someone already signed in when the page opens is sent on; a new sign-in may still need a name.
   const [signedIn] = useState(() => Boolean(get('user', null)))
   const [askName, setAskName] = useState(false)
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
+  const { form, bind, check } = useForm({ name: '', phone: '' })
+  const [failed, setFailed] = useState('')
   const [busy, setBusy] = useState(false)
 
   if (signedIn) return <Navigate to={next} replace />
@@ -32,15 +34,16 @@ export default function Login() {
   }
   const finish = async e => {
     e.preventDefault()
-    if (!name.trim()) return toast('Please enter your name')
-    if (phone && !/^[6-9]\d{9}$/.test(phone)) return toast('Enter a valid 10-digit mobile number, or leave it empty')
+    const data = check()
+    if (!data) return
+    setFailed('')
     setBusy(true)
     try {
-      await saveProfile({ name: name.trim(), phone })
+      await saveProfile(data)
       toast('Welcome to Cook with Sangeetha!')
       navigate(next, { replace: true })
     } catch (err) {
-      toast(err.message)
+      setFailed(err.message)
       setBusy(false)
     }
   }
@@ -55,6 +58,7 @@ export default function Login() {
           <ul>{PERKS.map(p => <li key={p}><Icon name="check" size={18} />{p}</li>)}</ul>
         </aside>
         <div className="auth-form">
+          <div className="acc lg">
           {!askName ? (
             <>
               <h1>Login or sign up</h1>
@@ -62,16 +66,18 @@ export default function Login() {
               <EmailCodeForm onDone={done} />
             </>
           ) : (
-            <form onSubmit={finish} noValidate>
+            <form ref={form} onSubmit={finish} noValidate>
               <h1>Welcome! Tell us your name</h1>
               <p className="lead">So we know who to deliver to.</p>
-              <label className="l" htmlFor="nm">Full name</label>
-              <input id="nm" autoComplete="name" placeholder="Full name" value={name} onChange={e => setName(e.target.value)} />
-              <label className="l" htmlFor="ph">Mobile number (for delivery updates)</label>
-              <div className="phone"><span>+91</span><input id="ph" autoComplete="tel-national" maxLength="10" inputMode="numeric" placeholder="Optional" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} /></div>
+              <div className="fg">
+                <Field wide label="Full name" autoFocus autoComplete="name" maxLength="80" {...bind('name')} />
+                <Field wide label="Mobile number" hint="optional, for delivery updates" prefix="+91" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10 digits" {...bind('phone', mobile)} />
+              </div>
+              {failed && <p className="failed" role="alert">{failed}</p>}
               <button className="btn block" disabled={busy}>{busy ? 'Saving…' : 'Continue'}</button>
             </form>
           )}
+          </div>
         </div>
       </div>
     </div>

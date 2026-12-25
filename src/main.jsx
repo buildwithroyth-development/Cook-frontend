@@ -17,8 +17,18 @@ import './styles/offers.css'
 import './styles/shop.css'
 import './styles/cartlogin.css'
 import './styles/product.css'
+import './styles/premium.css'
+import './styles/nav.css'
+import './styles/account.css'
+import './styles/added.css'
+import './styles/deco.css'
 
 for (const k of ['spice', 'grind', 'pour']) document.documentElement.style.setProperty('--img-' + k, `url("${IMG(`local/${k}.jpg`)}")`)
+
+// pictures fade in as they arrive instead of popping in; they are never hidden if this fails
+document.addEventListener('load', e => {
+  if (e.target.tagName === 'IMG') e.target.animate?.([{ opacity: 0, offset: 0 }], { duration: 300, easing: 'ease-out' })
+}, true)
 
 const root = createRoot(document.getElementById('root'))
 

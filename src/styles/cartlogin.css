@@ -30,6 +30,7 @@
  .cart-list .cartrow{grid-template-columns:76px 1fr;padding:12px}
  .cart-list .cartrow .th{width:76px;height:76px}
  .cart-list .cartrow>.qty,.cart-list .cartrow>b{grid-column:2}
+ .cart-list .cartrow>.qty{justify-self:start}
  .cart-list .cartrow>b{text-align:left}
 }
 

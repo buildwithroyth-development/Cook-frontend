@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Combos from '../components/Combos.jsx'
+import { COMBOS } from '../data/catalog.js'
 import { activeCoupons, applyCoupon, totals } from '../lib/shop.js'
 import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
 import { toast } from '../lib/toast.js'
 import useTitle from '../lib/useTitle.js'
+import Deco from '../components/Deco.jsx'
 
 const copyText = code => (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject(new Error('no clipboard')))
 
@@ -60,11 +62,13 @@ export default function Offers() {
   const { goods } = totals() // after combo savings, which is what coupons count
   const coupons = activeCoupons()
   return (
+    <div className="page-dc has-dc">
+    <Deco set="offers" />
     <div className="wrap offers">
       <header className="offers-head">
         <p className="kicker">Save a little</p>
         <h1>Offers &amp; combos</h1>
-        <p>Use a coupon in your cart, or take a combo pack at a lower price.</p>
+        <p>Use a coupon in your cart{COMBOS.length > 0 && ', or take a combo pack at a lower price'}.</p>
       </header>
 
       {coupons.length > 0 && (
@@ -76,10 +80,11 @@ export default function Offers() {
         </section>
       )}
 
-      <section aria-labelledby="cbH">
+      {(COMBOS.length > 0 || !coupons.length) && <section aria-labelledby="cbH">
         <h2 id="cbH">Combo packs</h2>
         <Combos />
-      </section>
+      </section>}
+    </div>
     </div>
   )
 }

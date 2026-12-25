@@ -1,0 +1,78 @@
+/* My account: a greeting, then cards with large fields and errors written under them */
+.acc{padding-top:22px;padding-bottom:40px}
+.acc .hello{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.acc .hello i{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:linear-gradient(180deg,#3E6B4A,#254A31);box-shadow:0 0 0 3px #F5B800;color:#fff;font:600 1.6rem var(--serif);font-style:normal}
+.acc .hello h1{font-weight:600;overflow-wrap:anywhere}
+.acc .hello p{color:var(--soft);overflow-wrap:anywhere}
+.acc .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.acc .card{background:#FFFDF7;border:1px solid #EBDFC0;border-radius:24px;padding:26px;margin-bottom:20px;box-shadow:0 14px 34px -28px rgba(60,48,10,.5)}
+.acc .card>header{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.acc .card>header>.ico{flex:none;box-sizing:content-box;padding:11px;border-radius:14px;background:#F4EDD9;color:#254A31}
+.acc h2{font-size:1.35rem;font-weight:600}
+.acc .card>header p{color:var(--soft);font-size:.9rem}
+.acc .fg{gap:18px 16px}
+.acc .fld label{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
+.acc .fld label small{margin-left:8px;font-weight:500;font-size:.82rem;color:var(--soft)}
+.acc .ctl{display:flex;align-items:stretch;border:1.5px solid #8A9A8E;border-radius:14px;background:#fff;overflow:hidden;transition:border-color .15s ease,box-shadow .15s ease}
+.acc .ctl:focus-within{border-color:#254A31;box-shadow:0 0 0 4px #D5E2D3}
+.acc .ctl span{display:grid;place-items:center;padding:0 14px;background:#F4EDD9;font-weight:700;color:var(--soft)}
+.acc .ctl input,.acc .ctl select{flex:1;border:0;border-radius:0;box-shadow:none;background:transparent}
+.acc .ctl:has(:disabled){background:#F4F0E4;border-style:dashed}
+.acc .bad .ctl{border-color:#A8231A;background:#FFF8F6}
+.acc .bad .ctl:focus-within{box-shadow:0 0 0 4px #F6D5D1}
+.acc .msg{margin-top:6px;color:#A8231A;font-size:.9rem;font-weight:600}
+.acc .msg::before{content:"!";display:inline-block;width:18px;height:18px;margin-right:7px;border-radius:50%;background:#A8231A;color:#fff;font-size:.75rem;line-height:18px;text-align:center}
+.acc .failed{margin-top:16px;padding:12px 16px;border-radius:14px;background:#FBE1DE;color:#8E1D15;font-weight:600}
+.acc form.card>.btn{margin-top:20px}
+.acc .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.acc .addrs{list-style:none;display:grid;gap:12px;margin-bottom:16px}
+.acc .addrs li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:1px solid #E7E0CF;border-radius:16px;background:#fff;overflow-wrap:anywhere}
+.acc .addrs b{display:block}
+.acc .bin{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;color:#A8231A;font-weight:600;font-size:.9rem}
+.acc .addnew{display:block;width:100%;min-height:54px;border:1.5px dashed #3E6B4A;border-radius:16px;color:#254A31;font-weight:700}
+.acc .newaddr h3{margin-bottom:14px}
+.acc .addrs+.newaddr{padding-top:18px;border-top:1px solid #E7E0CF}
+.acc .links{display:grid;gap:8px;padding:14px}
+.acc .links a{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border-radius:14px;font-weight:700}
+.acc .links a .ico:last-child{margin-left:auto}
+.acc .links button{min-height:52px;margin-top:6px;border-top:1px solid #E7E0CF;color:var(--soft);font-weight:700}
+.acc .confirm{margin:auto;width:min(420px,92vw);padding:24px;border:0;border-radius:24px;background:#FFFDF7;color:var(--ink);transition:opacity .18s var(--ease-out),scale .18s var(--ease-out)}
+@starting-style{.acc .confirm[open]{opacity:0;scale:.96}}
+.acc .confirm::backdrop{background:rgba(24,52,35,.55)}
+.acc .confirm p{margin-top:10px}
+.acc .confirm .acts{justify-content:flex-end}
+.acc .btn.danger:not(:disabled){background:#A8231A;color:#fff}
+/* checkout uses the same cards and fields */
+.ck .two{gap:22px}
+.ck .step-n{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#254A31;color:#fff;font-size:1.1rem}
+.ck .card input:not([type=radio]){min-height:54px}
+.ck .who{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:#EEF4EC;overflow-wrap:anywhere}
+.ck .who .ico{flex:none;color:#254A31}
+.ck .opt{border:1.5px solid #E0D8C2;background:#fff;min-height:76px}
+.ck .opt.on{border:2px solid #254A31;background:#EEF4EC}
+.ck .opt input{flex:none;width:22px;height:22px;accent-color:#254A31}
+.ck .opt div{min-width:0;overflow-wrap:anywhere}
+.ck .picks{margin-bottom:18px}
+.ck .keep{margin-top:12px}
+.ck .sum .failed{display:block;margin:12px 0 0}
+.ck .sum .place{margin-top:14px;min-height:58px;font-size:1.1rem}
+
+/* sign-in, on the login page and at checkout */
+.acc.lg{padding:0}
+.acc.lg input,.ck #contact input{min-height:54px}
+.acc.lg form>.btn.block,.ck #contact form>.btn.block{margin-top:20px}
+.acc .ctl input.otp{text-align:center;letter-spacing:.5em;padding-left:.5em;font-size:1.5rem;font-weight:700}
+.acc .sent{margin-bottom:14px;color:var(--soft);overflow-wrap:anywhere}
+.acc .sent b{color:var(--ink)}
+.acc .resend{margin-top:12px;font-size:.92rem;color:var(--soft)}
+
+@media(hover:hover){.acc .links a:hover{background:#F4EDD9}.acc .bin:hover{background:#FBE1DE}.acc .addnew:hover{background:#F4EDD9}}
+@media(max-width:860px){.acc .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .acc .card{padding:18px;border-radius:20px}
+ .acc .links{padding:10px}
+ .acc form.card>.btn,.acc .acts .btn{flex:1 1 100%;width:100%}
+ .acc .addrs li{flex-direction:column;align-items:flex-start;gap:4px}
+ .acc .bin{padding:0}
+}
+@media(prefers-reduced-motion:reduce){.acc .confirm{transition:none}}

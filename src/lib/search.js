@@ -4,7 +4,7 @@ import { PRODUCTS, CATS } from '../data/catalog.js'
 const SYN = { biriyani: 'biryani', briyani: 'biryani', sambhar: 'sambar', idly: 'idli', dosai: 'dosa', dhosa: 'dosa', chili: 'chilli', chillies: 'chilli', kulambu: 'kuzhambu', kozhambu: 'kuzhambu', kolambu: 'kuzhambu', thoku: 'thokku', powders: 'powder', jeera: 'cumin', haldi: 'turmeric', manjal: 'turmeric', dhania: 'coriander', malli: 'coriander', milagai: 'chilli', milagu: 'pepper', perungayam: 'asafoetida', hing: 'asafoetida', bajra: 'kambu', nachni: 'ragi', kezhvaragu: 'ragi', millets: 'millet', masalas: 'masala', mixes: 'mix' }
 
 const loose = t => String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean)
-  .map(w => (SYN[w] || w).replace(/h/g, '').replace(/y/g, 'i').replace(/z/g, 'l').replace(/(.)\1+/g, '$1')).join(' ')
+  .map(w => (SYN[w] || w).replace(/zh/g, 'l').replace(/h/g, '').replace(/y/g, 'i').replace(/(.)\1+/g, '$1')).join(' ')
 
 const bigrams = t => { const a = [], s = ' ' + t + ' '; for (let i = 0; i < s.length - 1; i++) a.push(s.slice(i, i + 2)); return a }
 

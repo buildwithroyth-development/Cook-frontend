@@ -1,82 +1,138 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import Icon from '../components/Icon.jsx'
+import Field from '../components/Field.jsx'
+import { STATES, mobile, useForm } from '../lib/form.js'
 import { addAddress, removeAddress, saveProfile, signOut } from '../lib/account.js'
 import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { toast } from '../lib/toast.js'
 import useTitle from '../lib/useTitle.js'
 
-const BLANK = { name: '', pin: '', line: '', city: '', state: 'Karnataka' }
+function Details({ user }) {
+  const { form, bind, check, clean } = useForm({ name: user.name || '', phone: user.phone || '' })
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
+  const unchanged = clean.name === (user.name || '') && clean.phone === (user.phone || '')
 
-/* Runs an API call, shows its error as a toast, and reports whether it worked. */
-async function attempt(task, done) {
-  try { await task(); if (done) toast(done); return true } catch (err) { toast(err.message); return false }
-}
-
-function Account({ user, onLogout }) {
-  const addresses = useStored('addresses', EMPTY_LIST)
-  const [name, setName] = useState(user.name)
-  const [phone, setPhone] = useState(user.phone || '')
-  const [address, setAddress] = useState(BLANK)
-  const [busy, setBusy] = useState('')
-  const field = key => ({ value: address[key], onChange: e => setAddress({ ...address, [key]: e.target.value }) })
-
-  const save = async () => {
-    if (!name.trim()) return toast('Please enter your name')
-    if (phone && !/^[6-9]\d{9}$/.test(phone)) return toast('Enter a valid 10-digit mobile number')
-    setBusy('profile')
-    await attempt(() => saveProfile({ name: name.trim(), phone }), 'Profile saved ✓')
-    setBusy('')
-  }
-  const add = async () => {
-    const a = Object.fromEntries(Object.entries(address).map(([k, v]) => [k, v.trim()]))
-    if (!a.name || !/^\d{6}$/.test(a.pin) || !a.line || !a.city || !a.state) return toast('Fill all fields (6-digit pincode)')
-    setBusy('address')
-    if (await attempt(() => addAddress(a), 'Address saved ✓')) setAddress(BLANK)
-    setBusy('')
+  const save = async e => {
+    e.preventDefault()
+    const data = check()
+    if (!data) return
+    if (unchanged) return toast('Your details are already saved')
+    setBusy(true); setFailed('')
+    try { await saveProfile(data); toast('Profile saved ✓') } catch (err) { setFailed(err.message) }
+    setBusy(false)
   }
 
   return (
-    <div className="wrap">
-      <div className="page-h"><h1>My account</h1></div>
-      <div className="two">
-        <div>
-          <div className="box">
-            <h3>Personal details</h3>
-            <div className="fg">
-              <div><label className="l" htmlFor="n">Name</label><input id="n" autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></div>
-              <div><label className="l" htmlFor="p">Mobile</label><input id="p" autoComplete="tel-national" maxLength="10" inputMode="numeric" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} /></div>
-              <div className="full"><label className="l" htmlFor="e">Email (you sign in with this)</label><input id="e" type="email" value={user.email} disabled /></div>
-            </div>
-            <button className="btn sm" style={{ marginTop: 12 }} disabled={busy === 'profile'} onClick={save}>{busy === 'profile' ? 'Saving…' : 'Save changes'}</button>
-          </div>
-          <div className="box">
-            <h3>Saved addresses</h3>
-            {!addresses.length && <p style={{ color: 'var(--mute)' }}>No saved addresses yet. The address you order with is saved here.</p>}
-            {addresses.map(a => (
-              <div className="addr" key={a.id}>
-                <div><b>{a.name}</b><br />{a.line}, {a.city}, {a.state} – {a.pin}</div>
-                <button className="rm" onClick={() => attempt(() => removeAddress(a.id), 'Address removed')}>Remove</button>
-              </div>
-            ))}
-            <h4 style={{ margin: '14px 0 8px' }}>Add new address</h4>
-            <div className="fg">
-              <input placeholder="Name" aria-label="Name" {...field('name')} />
-              <input placeholder="Pincode" aria-label="Pincode" maxLength="6" inputMode="numeric" {...field('pin')} />
-              <input className="full" placeholder="House no., street, area" aria-label="Street address" {...field('line')} />
-              <input placeholder="City" aria-label="City" {...field('city')} />
-              <input placeholder="State" aria-label="State" {...field('state')} />
-            </div>
-            <button className="btn sm ghost" style={{ marginTop: 12 }} disabled={busy === 'address'} onClick={add}>{busy === 'address' ? 'Saving…' : 'Add address'}</button>
-          </div>
-        </div>
-        <div>
-          <div className="box">
-            <h3>Quick links</h3>
-            <p><Link to="/orders" style={{ color: 'var(--maroon)', fontWeight: 600 }}>My orders →</Link></p>
-            <p style={{ marginTop: 8 }}><Link to="/wishlist" style={{ color: 'var(--maroon)', fontWeight: 600 }}>My wishlist →</Link></p>
-            <button className="btn ghost block" style={{ marginTop: 16 }} onClick={onLogout}>Logout</button>
-          </div>
-        </div>
+    <form className="card" ref={form} onSubmit={save} noValidate>
+      <header><Icon name="user" /><div><h2>Personal details</h2><p>Who we deliver to and call.</p></div></header>
+      <div className="fg">
+        <Field label="Full name" autoComplete="name" maxLength="80" {...bind('name')} />
+        <Field label="Mobile number" hint="optional" prefix="+91" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10 digits" {...bind('phone', mobile)} />
+        <Field wide label="Email" hint="used to sign in, cannot be changed" id="email" type="email" value={user.email} disabled readOnly />
+      </div>
+      {failed && <p className="failed" role="alert">{failed}</p>}
+      <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
+    </form>
+  )
+}
+
+function AddressForm({ user, onClose }) {
+  const blank = { name: user.name || '', line: '', city: '', state: 'Karnataka', pin: '' }
+  const { form, bind, check, reset } = useForm(blank)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
+
+  const add = async e => {
+    e.preventDefault()
+    const data = check()
+    if (!data) return
+    setBusy(true); setFailed('')
+    try { await addAddress(data); toast('Address saved ✓'); reset(blank); onClose?.() } catch (err) { setFailed(err.message) }
+    setBusy(false)
+  }
+
+  return (
+    <form className="newaddr" ref={form} onSubmit={add} noValidate>
+      <h3>New address</h3>
+      <div className="fg">
+        <Field wide label="Name of the person receiving" autoComplete="name" maxLength="80" {...bind('name')} />
+        <Field wide label="House number, street, area" autoComplete="street-address" maxLength="200" {...bind('line')} />
+        <Field label="City" autoComplete="address-level2" maxLength="60" {...bind('city')} />
+        <Field label="Pincode" autoComplete="postal-code" inputMode="numeric" maxLength="6" {...bind('pin', v => v.replace(/\D/g, ''))} />
+        <Field wide label="State" autoComplete="address-level1" options={STATES} {...bind('state')} />
+      </div>
+      {failed && <p className="failed" role="alert">{failed}</p>}
+      <div className="acts">
+        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</button>
+        {onClose && <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>}
+      </div>
+    </form>
+  )
+}
+
+/* Asks before an address is removed. */
+function ConfirmRemove({ address, onClose }) {
+  const dialog = useRef(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { dialog.current.showModal() }, [])
+  const remove = async () => {
+    setBusy(true)
+    try { await removeAddress(address.id); toast('Address removed') } catch (err) { toast(err.message) }
+    onClose()
+  }
+  return (
+    <dialog className="confirm" ref={dialog} onClose={onClose} aria-labelledby="rm-title">
+      <h2 id="rm-title">Remove this address?</h2>
+      <p><b>{address.name}</b><br />{address.line}, {address.city}, {address.state} – {address.pin}</p>
+      <div className="acts">
+        <button type="button" className="btn ghost" autoFocus onClick={onClose}>Keep it</button>
+        <button type="button" className="btn danger" disabled={busy} onClick={remove}>{busy ? 'Removing…' : 'Remove'}</button>
+      </div>
+    </dialog>
+  )
+}
+
+function Addresses({ user }) {
+  const addresses = useStored('addresses', EMPTY_LIST)
+  const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState(null)
+  return (
+    <section className="card">
+      <header><Icon name="pin" /><div><h2>Saved addresses</h2><p>Pick one at checkout without typing it again.</p></div></header>
+      {addresses.length > 0 && (
+        <ul className="addrs">
+          {addresses.map(a => (
+            <li key={a.id}>
+              <div><b>{a.name}</b>{a.line}<br />{a.city}, {a.state} – {a.pin}</div>
+              <button type="button" className="bin" onClick={() => setRemoving(a)}><Icon name="trash" size={18} />Remove</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!addresses.length ? <AddressForm user={user} />
+        : adding ? <AddressForm user={user} onClose={() => setAdding(false)} />
+          : <button type="button" className="addnew" onClick={() => setAdding(true)}>+ Add a new address</button>}
+      {removing && <ConfirmRemove address={removing} onClose={() => setRemoving(null)} />}
+    </section>
+  )
+}
+
+function Account({ user, onLogout }) {
+  return (
+    <div className="wrap acc">
+      <div className="hello">
+        <i aria-hidden="true">{(user.name || user.email)[0].toUpperCase()}</i>
+        <div><h1>{user.name ? `Hello, ${user.name}` : 'My account'}</h1><p>{user.email}</p></div>
+      </div>
+      <div className="cols">
+        <div><Details user={user} /><Addresses user={user} /></div>
+        <aside className="card links">
+          <Link to="/orders"><Icon name="jar" />My orders<Icon name="arrow" size={18} /></Link>
+          <Link to="/wishlist"><Icon name="heart" />My wishlist<Icon name="arrow" size={18} /></Link>
+          <button type="button" onClick={onLogout}>Logout</button>
+        </aside>
       </div>
     </div>
   )

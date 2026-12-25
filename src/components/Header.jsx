@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import MobileMenu from './MobileMenu.jsx'
@@ -16,6 +16,8 @@ const NAV = [
   ['/', 'Home'], ['/shop?c=all', 'Shop all'], ['/offers', 'Offers & combos'], ['/orders', 'My orders'],
   ['/about#about', 'Our story'], ['/about#contact', 'Contact'], ['/about#faq', 'Help'],
 ]
+/* the wide-screen bar keeps to the main pages: orders are under the account, help is in the footer */
+const TOP = [['/', 'Home'], ['/shop?c=all', 'Shop'], ['/offers', 'Offers'], ['/about#about', 'Our story'], ['/about#contact', 'Contact']]
 
 function SearchBox() {
   const [params] = useSearchParams()
@@ -37,7 +39,7 @@ function SearchBox() {
 
   return (
     <div className="hsearch" role="search">
-      <input type="search" autoComplete="off" enterKeyHint="search" aria-label="Search products" placeholder="Search, e.g. sambar powder"
+      <input type="search" autoComplete="off" enterKeyHint="search" aria-label="Search products" placeholder="Search products…"
         value={q} onChange={e => { setQ(e.target.value); setOpen(true) }} onBlur={() => setOpen(false)}
         onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') setOpen(false) }} />
       <button type="button" onClick={submit} aria-label="Search"><Icon name="search" size={20} /><span>Search</span></button>
@@ -71,6 +73,53 @@ function useBump(value) {
   return ref
 }
 
+/* Slimmer once the page has been scrolled. Two different limits, so it does not flicker at the edge. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const check = () => setScrolled(was => scrollY > (was ? 10 : 60))
+    check()
+    addEventListener('scroll', check, { passive: true })
+    return () => removeEventListener('scroll', check)
+  }, [])
+  return scrolled
+}
+
+/* The top links, with a green pill that slides to the one being pointed at and rests on the current page. */
+function TopLinks({ isActive }) {
+  const { pathname, hash } = useLocation()
+  const [hover, setHover] = useState(null)
+  const nav = useRef(null)
+  const pill = useRef(null)
+  const lit = hover ?? TOP.find(([to]) => isActive(to))?.[0]
+  useEffect(() => setHover(null), [pathname, hash])
+  useLayoutEffect(() => {
+    const place = () => {
+      const link = nav.current.querySelector('a.lit')
+      const s = pill.current.style
+      s.opacity = link ? 1 : 0
+      if (!link) return
+      s.width = link.offsetWidth + 'px'
+      s.translate = link.offsetLeft + 'px'
+    }
+    place()
+    // the links move when the window is resized or the web font arrives
+    const watch = new ResizeObserver(place)
+    nav.current.querySelectorAll('a').forEach(a => watch.observe(a))
+    watch.observe(nav.current)
+    return () => watch.disconnect()
+  }, [lit])
+  return (
+    <nav className="navl" aria-label="Main" ref={nav} onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)}>
+      <i className="pill" ref={pill} aria-hidden="true" />
+      {TOP.map(([to, label]) => (
+        <Link key={to} to={to} className={to === lit ? 'lit' : ''} aria-current={isActive(to) ? 'page' : undefined}
+          onMouseEnter={() => setHover(to)} onFocus={() => setHover(to)}>{label}</Link>
+      ))}
+    </nav>
+  )
+}
+
 export default function Header() {
   const { pathname, hash } = useLocation()
   const user = useStored('user', null)
@@ -81,6 +130,7 @@ export default function Header() {
   const { contact } = CONTENT
   const badge = useBump(count)
   const [menu, setMenu] = useState(false)
+  const scrolled = useScrolled()
   const account = user ? '/profile' : '/login'
   const isActive = to => {
     const [path, anchor] = to.split('?')[0].split('#')
@@ -90,35 +140,30 @@ export default function Header() {
 
   return (
     <>
-      <div className="topbar">
-        <div className="wrap">
-          {CONTENT.promoOn && <p>{CONTENT.promo.split('**').map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>}
-          <p className="call">Call to order: <a href={telHref(contact.phone)}>{contact.phone}</a></p>
-        </div>
-      </div>
-      <header className="hdr">
+      <header className={'hdr float' + (scrolled ? ' small' : '')}>
         <div className="wrap hdr-in">
           <button type="button" className="burger" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><Icon name="menu" /></button>
           <Link className="logo" to="/">
             <img src={IMG(LOGO)} alt="" />
             <span><b>Cook with Sangeetha</b><small>Homemade masalas · Bangalore</small></span>
           </Link>
+          <TopLinks isActive={isActive} />
           <SearchBox />
           <div className="icons">
-            <Link to={account} className="acct"><Icon name="user" /><span>{user ? (user.name || 'Account').split(' ')[0] : 'Login'}</span></Link>
-            <Link to="/wishlist"><Icon name="heart" /><span>Wishlist</span><em>{wished || ''}</em></Link>
-            <Link to="/cart"><Icon name="bag" /><span>Cart</span><em ref={badge}>{count || ''}</em></Link>
+            <Link to={account} className="acct" aria-label={user ? 'My account' : 'Login'} title={user ? 'My account' : 'Login'}>
+              {user?.name ? <i aria-hidden="true">{user.name.trim()[0].toUpperCase()}</i> : <Icon name="user" />}
+              <span>{user ? 'Account' : 'Login'}</span>
+            </Link>
+            <Link to="/wishlist" aria-label={`Wishlist${wished ? `, ${wished} saved` : ''}`} title="Wishlist"><Icon name="heart" /><span>Saved</span><em>{wished || ''}</em></Link>
+            <Link to="/cart" className="cart" aria-label={`Cart${count ? `, ${count} items` : ''}`} title="Cart"><Icon name="bag" /><span>Cart</span><em ref={badge}>{count || ''}</em></Link>
           </div>
         </div>
-        <nav className="navl wrap" aria-label="Main">
-          {NAV.map(([to, label]) => <Link key={to} to={to} className={isActive(to) ? 'on' : ''}>{label}</Link>)}
-        </nav>
       </header>
       <MobileMenu open={menu} onClose={() => setMenu(false)} links={NAV} isActive={isActive} />
       <nav className="tabbar" aria-label="Quick links">
         {tabs.map(([to, label, icon]) => <Link key={label} to={to} className={to.split('?')[0] === pathname ? 'on' : ''}><Icon name={icon} />{label}{icon === 'bag' && count > 0 && <em>{count}</em>}</Link>)}
       </nav>
-      {!['/checkout', '/payment'].includes(pathname) && <a className="wa" href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><WhatsAppIcon size={34} /></a>}
+      {!['/checkout', '/payment'].includes(pathname) && <a className={'wa' + (['/shop', '/search', '/cart', '/profile'].includes(pathname) ? ' tuck' : '')} href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><WhatsAppIcon size={34} /></a>}
     </>
   )
 }

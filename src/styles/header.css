@@ -14,6 +14,24 @@
 .catlinks small{display:block;font-size:.76rem;color:var(--soft)}
 @media(hover:hover){.catlinks a:hover{background:var(--beige)}}
 
+/* ===== the bar itself, all widths: one dark green bar, white search box, gold cart ===== */
+.hdr{background:#254A31;color:#FBF8F0;border-bottom:0;box-shadow:0 10px 24px -18px rgba(24,52,35,.8)}
+.hdr :focus-visible{outline-color:var(--gold)}
+.logo b{color:#FBF8F0}
+.logo small{color:#C9D8CB}
+.logo img{box-shadow:0 0 0 2px var(--gold)}
+.hsearch{align-items:center}
+.hsearch input{flex:1;min-width:0;height:46px;background:#fff;color:var(--ink);border:0;border-radius:10px 0 0 10px;padding:0 16px}
+.hsearch button{display:grid;place-items:center;width:48px;height:46px;min-height:0;padding:0;border-radius:0 10px 10px 0;background:#fff;color:#fff}
+.hsearch button .ico{display:block;box-sizing:content-box;width:20px;height:20px;padding:7px;border-radius:8px;background:#254A31}
+.hsearch button span{display:none}
+.sugg{color:var(--ink)}
+.sugg :focus-visible{outline-color:var(--green)}
+.icons a{flex-direction:row;border-radius:999px;color:#FBF8F0}
+.icons a:hover{background:rgba(251,248,240,.12)}
+.icons a i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#183423;font-style:normal;font-weight:800;font-size:.85rem}
+.icons em{top:3px;right:1px;min-width:19px;height:19px;border-radius:10px;padding:0 5px;font-size:.68rem;font-weight:800;background:var(--gold);color:#183423}
+
 /* ===== wide screens ===== */
 @media(min-width:861px){
  .hdr{z-index:30}
@@ -28,47 +46,63 @@
  .catpanel.open{opacity:1;scale:1;visibility:visible;transition:opacity .18s var(--ease-out),scale .18s var(--ease-out),visibility 0s}
  .catpanel .catlinks{grid-template-columns:1fr 1fr}
 
- /* a quiet two-row header: logo, search and icons on top; plain text links below */
- .hdr{box-shadow:none;border-bottom:1px solid var(--line)}
- .hdr-in{padding-top:14px;padding-bottom:14px}
- .logo b{font-weight:600;letter-spacing:-.01em;color:var(--green2)}
- .hsearch input{min-height:48px;background:#fff;border-width:1.5px}
- .hsearch input:focus{border-color:var(--green)}
- .hsearch button{min-height:48px}
- .navl{gap:0;padding-top:0;padding-bottom:0;border-top:1px solid var(--line)}
- .navl a,.catmenu>button{position:relative;min-height:46px;padding:0 15px;border-radius:0;font-size:.9rem;font-weight:600;color:var(--ink);transition:color .15s ease}
- .navl a:hover,.catmenu>button:hover,.catmenu>button[aria-expanded=true]{background:none;color:var(--green)}
- /* the current page: green text with a thin line underneath */
- .navl a::after{content:"";position:absolute;left:15px;right:15px;bottom:-1px;height:2px;background:var(--green);opacity:0}
- .navl a.on{background:none;color:var(--green);font-weight:700}
- .navl a.on::after{opacity:1}
+ /* one row that stays at the top: logo, links, search, then account, wishlist and cart */
+ .hdr{position:sticky;top:0}
+ .hdr-in{gap:22px;min-height:80px;padding-top:0;padding-bottom:0}
+ .logo{gap:10px}
+ .logo img{width:48px;height:48px}
+ .logo b{font-size:1.12rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+ .logo small{display:block;white-space:nowrap}
+ /* the links are as tall as the bar, so the gold line of the current page sits on its bottom edge */
+ .navl{display:flex;flex-wrap:nowrap;align-self:stretch;gap:24px;padding:0;margin-left:8px;overflow:visible;border:0}
+ .navl a{display:flex;align-items:center;padding:3px 0 0;border-bottom:3px solid transparent;border-radius:0;font-size:.9rem;font-weight:600;color:#FBF8F0;white-space:nowrap;background:none}
+ .navl a:hover{background:none;color:var(--gold)}
+ .navl a.on{background:none;color:var(--gold);border-bottom-color:var(--gold)}
+ .hsearch{min-width:0}
+ .icons{gap:4px}
+ .icons a{min-width:44px;min-height:44px;padding:0}
+ .icons a span{display:none}
+ .icons a.cart{gap:8px;padding:0 18px;margin-left:8px;border-radius:10px;background:var(--gold);color:#183423}
+ .icons a.cart:hover{background:var(--gold2)}
+ .icons a.cart span{display:inline;font-size:.9rem;font-weight:700}
+ .icons a.cart .ico{width:20px;height:20px}
+ .icons a.cart em{position:static;background:#183423;color:#fff}
+ .filters,.two>.sum{top:96px}
+ [id]{scroll-margin-top:96px}
  .catpanel{top:100%}
  .menu{display:none}
 }
 
+/* narrower windows: the links take their own line */
+@media(min-width:861px) and (max-width:1150px){
+ .hdr-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo search icons" "links links links";row-gap:8px;padding-bottom:8px}
+ .hdr-in{min-height:0;padding-top:12px}
+ .logo small{display:none}
+ .logo{grid-area:logo}.hsearch{grid-area:search}.icons{grid-area:icons}.navl{grid-area:links;justify-content:center;margin:0}
+ .navl a{min-height:40px}
+ .filters,.two>.sum{top:146px}
+ [id]{scroll-margin-top:146px}
+}
+
 /* ===== phones and small tablets ===== */
 @media(max-width:860px){
- /* one line of offer; the phone number is in the menu and on the page */
- .topbar .call{display:none}
  /* the logo row scrolls away and the search stays at the top */
  .hdr{position:sticky;top:-56px;z-index:30}
  .hdr-in{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"menu logo icons" "search search search";align-items:center;gap:8px;padding-top:8px;padding-bottom:10px}
- .burger{grid-area:menu;display:grid;place-items:center;width:44px;height:48px;border-radius:12px;color:var(--green2);transition:scale .14s var(--ease-out)}
+ .burger{grid-area:menu;display:grid;place-items:center;width:44px;height:48px;border-radius:12px;color:#FBF8F0;transition:scale .14s var(--ease-out)}
  .burger:active{scale:.92}
  .burger .ico{width:26px;height:26px}
  .logo{grid-area:logo;gap:9px;min-width:0}
- .logo img{width:44px;height:44px;box-shadow:0 0 0 2px var(--gold)}
+ .logo img{width:44px;height:44px}
  .logo b{font-size:1.02rem;line-height:1.15}
  .hsearch{grid-area:search}
- .hsearch button{padding:0;width:56px;display:grid;place-items:center}
- .hsearch button .ico{display:block}
- .hsearch button span{display:none}
- .hsearch input{min-width:0;padding:0 18px}
  .icons{grid-area:icons;gap:0}
  .icons a{min-width:44px;min-height:48px}
  .icons .acct{display:none}
  .navl{display:none}
+ .icons a.cart span{display:none}
  .wa{width:50px;height:50px;right:10px;bottom:72px}
+ .wa.tuck{display:none} /* it would sit on this page's buttons; the menu and footer still have WhatsApp */
  .wa svg{width:28px;height:28px}
  section[id],div[id]{scroll-margin-top:72px}
 }
