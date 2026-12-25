@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Combos from '../components/Combos.jsx'
 import { activeCoupons, applyCoupon, totals } from '../lib/shop.js'
@@ -7,43 +6,39 @@ import { inr } from '../lib/format.js'
 import { toast } from '../lib/toast.js'
 import useTitle from '../lib/useTitle.js'
 
-const copyText = code => (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject(new Error('no clipboard')))
+const copy = code => (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject(new Error('no clipboard')))
+  .then(() => toast(`${code} copied`), () => toast(`Please type the code ${code} in your cart`))
 
-function Coupon({ coupon, subtotal, applied }) {
-  const [copied, setCopied] = useState(false)
-  const { code, type, value, min, max, desc } = coupon
-  const short = min - subtotal
+/* What the coupon gives, in the fewest words. */
+const headline = c => (c.type === 'percent' ? `${c.value}% off` : c.type === 'flat' ? `${inr(c.value)} off` : 'Free delivery')
 
-  const copy = () => copyText(code).then(
-    () => { setCopied(true); setTimeout(() => setCopied(false), 2000) },
-    () => toast(`Please type the code ${code} in your cart`),
-  )
+function Coupon({ coupon, goods, applied, ordered }) {
+  const { code, min, max, desc, type, firstOrderOnly } = coupon
+  const short = min - goods
+  const used = firstOrderOnly && ordered
+  const on = applied === code && goods > 0 && short <= 0 && !used
+  const terms = [min > 0 && `Orders from ${inr(min)}`, type === 'percent' && max && `up to ${inr(max)}`, firstOrderOnly && 'first order only'].filter(Boolean).join(', ')
 
   return (
-    <article className="cpn">
-      <div className="cpn-off">
-        <b>{type === 'percent' ? `${value}%` : inr(value)}</b>
-        <span>off</span>
+    <li className={'tkt' + (on ? ' on' : '')}>
+      <div className="tkt-what">
+        <b>{headline(coupon)}</b>
+        <p>{desc}</p>
+        {terms && <p className="tkt-terms">{terms}</p>}
       </div>
-      <div className="cpn-body">
-        <h3>{desc}</h3>
-        {type === 'percent' && max && <p>You save at most {inr(max)}.</p>}
-        <button type="button" className="cpn-code" onClick={copy} aria-label={`Copy code ${code}`}>
-          <b>{code}</b>
-          <span aria-live="polite">{copied ? 'Copied ✓' : 'Copy'}</span>
-        </button>
-        {applied === code && short <= 0 ? (
-          <p className="cpn-state ok">Applied to your cart ✓ <Link to="/cart">View cart</Link></p>
-        ) : subtotal > 0 && short <= 0 ? (
-          <p className="cpn-state ok">Your cart qualifies <button type="button" className="btn sm" onClick={() => applyCoupon(code)}>Apply</button></p>
-        ) : (
-          <div className="cpn-state">
-            {subtotal > 0 ? `Add ${inr(short)} more to use it` : `For orders above ${inr(min)}`}
-            {subtotal > 0 && <span className="cpn-meter"><i style={{ width: `${(subtotal / min) * 100}%` }} /></span>}
-          </div>
-        )}
+      <button type="button" className="tkt-code" onClick={() => copy(code)} aria-label={`Copy code ${code}`} title="Copy code">{code}</button>
+      <div className="tkt-state">
+        {used ? <p>For first orders only</p>
+          : on ? <p className="ok">Applied. <Link to="/cart">View cart</Link></p>
+            : goods > 0 && short <= 0 ? <button type="button" className="btn sm" onClick={() => applyCoupon(code)}>Apply to my cart</button>
+              : goods > 0 ? (
+                <>
+                  <p>Add {inr(short)} more to use it</p>
+                  <span className="tkt-meter" aria-hidden="true"><i style={{ width: `${(goods / min) * 100}%` }} /></span>
+                </>
+              ) : <p>Add something to your cart to use it</p>}
       </div>
-    </article>
+    </li>
   )
 }
 
@@ -51,26 +46,31 @@ export default function Offers() {
   useTitle('Offers & combos')
   useStored('cart', EMPTY_LIST)
   const applied = useStored('coupon', null)
-  const { sub } = totals()
+  const user = useStored('user', null)
+  const ordered = useStored('hasOrdered', false) && Boolean(user)
+  const { goods } = totals()
+  const coupons = activeCoupons()
+
   return (
     <div className="wrap offers">
       <header className="offers-head">
-        <p className="kicker">Save a little</p>
         <h1>Offers &amp; combos</h1>
-        <p>Use a coupon in your cart, or take a combo pack at a lower price.</p>
+        <p>Take packs together and pay less. The combo price applies by itself, and you can add one coupon on top.</p>
       </header>
-
-      <section aria-labelledby="cpH">
-        <h2 id="cpH">Coupons</h2>
-        <div className="cpns">
-          {activeCoupons().map(c => <Coupon key={c.code} coupon={c} subtotal={sub} applied={applied} />)}
-        </div>
-      </section>
 
       <section aria-labelledby="cbH">
         <h2 id="cbH">Combo packs</h2>
         <Combos />
       </section>
+
+      {coupons.length > 0 && (
+        <section aria-labelledby="cpH">
+          <h2 id="cpH">Coupons</h2>
+          <ul className="tkts">
+            {coupons.map(c => <Coupon key={c.code} coupon={c} goods={goods} applied={applied} ordered={ordered} />)}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

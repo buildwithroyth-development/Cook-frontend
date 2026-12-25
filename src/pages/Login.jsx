@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { get, set, EMPTY_OBJ } from '../lib/store.js'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import EmailCodeForm from '../components/EmailCodeForm.jsx'
+import { saveProfile } from '../lib/account.js'
+import { get } from '../lib/store.js'
 import { toast } from '../lib/toast.js'
 import useTitle from '../lib/useTitle.js'
 
@@ -10,65 +12,52 @@ export default function Login() {
   const [params] = useSearchParams()
   const requested = params.get('next') || ''
   const next = /^\/(?![/\\])/.test(requested) ? requested : '/profile' // in-app paths only
-  const [step, setStep] = useState(1)
-  const [phone, setPhone] = useState('')
-  const [otp, setOtp] = useState('')
+  // Only someone already signed in when the page opens is sent on; a new sign-in may still need a name.
+  const [signedIn] = useState(() => Boolean(get('user', null)))
+  const [askName, setAskName] = useState(false)
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const login = user => { set('user', user); navigate(next, { replace: true }) }
-  const send = e => {
-    e.preventDefault()
-    if (!/^\d{10}$/.test(phone)) return toast('Enter a valid 10-digit mobile number')
-    setOtp('')
-    setStep(2)
-    toast('OTP sent (demo: 123456)')
+  if (signedIn) return <Navigate to={next} replace />
+
+  const done = ({ needsName }) => {
+    if (needsName) setAskName(true)
+    else { toast('Welcome back!'); navigate(next, { replace: true }) }
   }
-  const verify = e => {
-    e.preventDefault()
-    if (otp !== '123456') return toast('Wrong OTP. Demo OTP is 123456')
-    const known = get('users', EMPTY_OBJ)[phone]
-    if (known) login(known)
-    else setStep(3)
-  }
-  const finish = e => {
+  const finish = async e => {
     e.preventDefault()
     if (!name.trim()) return toast('Please enter your name')
-    const user = { name: name.trim(), phone, email: email.trim() }
-    set('users', { ...get('users', EMPTY_OBJ), [phone]: user })
-    login(user)
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) return toast('Enter a valid 10-digit mobile number, or leave it empty')
+    setBusy(true)
+    try {
+      await saveProfile({ name: name.trim(), phone })
+      toast('Welcome to Cook with Sangeetha!')
+      navigate(next, { replace: true })
+    } catch (err) {
+      toast(err.message)
+      setBusy(false)
+    }
   }
 
   return (
     <div className="wrap">
       <div className="otp-wrap box">
-        {step === 1 && (
-          <form onSubmit={send}>
+        {!askName ? (
+          <>
             <h3>Login or sign up</h3>
-            <p style={{ color: 'var(--mute)', marginBottom: 14 }}>Enter your mobile number. We will send a one-time password (OTP).</p>
-            <label className="l" htmlFor="ph">Mobile number</label>
-            <div style={{ display: 'flex', gap: 8 }}><input style={{ width: 70 }} value="+91" disabled /><input id="ph" maxLength="10" inputMode="numeric" placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value.trim())} /></div>
-            <button className="btn block" style={{ marginTop: 14 }}>Send OTP</button>
-            <p style={{ textAlign: 'center', margin: '14px auto 6px', color: 'var(--mute)' }}>or</p>
-            <Link className="btn ghost block" to="/checkout">Continue as guest</Link>
-            <p className="demo">Demo: any 10-digit number works. The OTP is <b>123456</b>.</p>
-          </form>
-        )}
-        {step === 2 && (
-          <form onSubmit={verify}>
-            <h3>Enter OTP</h3>
-            <p style={{ color: 'var(--mute)', marginBottom: 14 }}>We sent a 6-digit code to +91 {phone}. <button type="button" className="lnk" onClick={() => setStep(1)}>Change</button></p>
-            <input aria-label="OTP" maxLength="6" inputMode="numeric" placeholder="······" style={{ letterSpacing: '.5em', textAlign: 'center', fontSize: '1.4rem' }} value={otp} onChange={e => setOtp(e.target.value)} />
-            <button className="btn block" style={{ marginTop: 14 }}>Verify and continue</button>
-            <p className="demo">Demo OTP: <b>123456</b></p>
-          </form>
-        )}
-        {step === 3 && (
-          <form onSubmit={finish}>
+            <p style={{ color: 'var(--mute)', marginBottom: 14 }}>Enter your email address. We will send you a one-time login code, so there is no password to remember.</p>
+            <EmailCodeForm onDone={done} />
+          </>
+        ) : (
+          <form onSubmit={finish} noValidate>
             <h3>Welcome! Tell us your name</h3>
-            <input placeholder="Full name" aria-label="Full name" style={{ margin: '10px 0' }} value={name} onChange={e => setName(e.target.value)} />
-            <input placeholder="Email (optional)" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)} />
-            <button className="btn block" style={{ marginTop: 14 }}>Create account</button>
+            <p style={{ color: 'var(--mute)', marginBottom: 12 }}>So we know who to deliver to.</p>
+            <label className="l" htmlFor="nm">Full name</label>
+            <input id="nm" autoComplete="name" value={name} onChange={e => setName(e.target.value)} />
+            <label className="l" htmlFor="ph" style={{ marginTop: 10 }}>Mobile number (for delivery updates)</label>
+            <div style={{ display: 'flex', gap: 8 }}><input style={{ width: 70 }} value="+91" disabled aria-label="Country code" /><input id="ph" autoComplete="tel-national" maxLength="10" inputMode="numeric" placeholder="Optional" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} /></div>
+            <button className="btn block" style={{ marginTop: 14 }} disabled={busy}>{busy ? 'Saving…' : 'Continue'}</button>
           </form>
         )}
       </div>

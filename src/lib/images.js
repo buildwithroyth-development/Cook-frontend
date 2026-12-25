@@ -1,6 +1,8 @@
 import { FACE } from '../data/face.js'
+import { apiUrl } from './api.js'
 
-export const IMG = path => import.meta.env.BASE_URL + 'images/' + path
+/* A photo's address: uploaded photos are served by the API (/api/images/...), the site's own from public/images. */
+export const IMG = path => /^(https?:|data:)/.test(path) ? path : path.startsWith('/api/') ? apiUrl(path) : import.meta.env.BASE_URL + 'images/' + path
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 

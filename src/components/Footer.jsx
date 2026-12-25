@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DEF_CONTENT, LOGO } from '../data/catalog.js'
-import { CATEGORIES } from '../lib/categories.js'
+import { CONTENT, LOGO } from '../data/catalog.js'
+import { categories } from '../lib/categories.js'
 import { IMG } from '../lib/images.js'
+import { api } from '../lib/api.js'
 import { toast } from '../lib/toast.js'
 import { telHref } from '../lib/format.js'
 import Icon from './Icon.jsx'
@@ -10,12 +11,21 @@ import WhatsAppIcon from './WhatsAppIcon.jsx'
 
 export default function Footer() {
   const [email, setEmail] = useState('')
-  const { contact } = DEF_CONTENT
-  const subscribe = e => {
+  const { contact } = CONTENT
+  const [busy, setBusy] = useState(false)
+  const subscribe = async e => {
     e.preventDefault()
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return toast('Please type a valid email address')
-    setEmail('')
-    toast('Thanks for subscribing ✓')
+    setBusy(true)
+    try {
+      await api('/shop/subscribe', { method: 'POST', body: { email: email.trim() } })
+      setEmail('')
+      toast('Thanks for subscribing ✓ Check your inbox for a welcome email')
+    } catch (err) {
+      toast(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
   return (
     <footer className="ftr">
@@ -28,7 +38,7 @@ export default function Footer() {
           </div>
           <form className="news" onSubmit={subscribe} noValidate>
             <input type="email" aria-label="Email" placeholder="Your email address" value={email} onChange={e => setEmail(e.target.value)} />
-            <button className="btn">Subscribe</button>
+            <button className="btn" disabled={busy}>{busy ? 'Joining…' : 'Subscribe'}</button>
           </form>
         </div>
 
@@ -48,7 +58,7 @@ export default function Footer() {
 
           <nav className="ftr-shop" aria-label="Shop by category">
             <h3>Shop our shelves</h3>
-            <ul className="ftr-shelves">{CATEGORIES.map(c => <li key={c.slug}><Link to={`/shop?c=${c.slug}`}>{c.name}</Link></li>)}</ul>
+            <ul className="ftr-shelves">{categories().map(c => <li key={c.slug}><Link to={`/shop?c=${c.slug}`}>{c.name}</Link></li>)}</ul>
           </nav>
           <nav className="ftr-links" aria-label="Help">
             <h3>Help</h3>

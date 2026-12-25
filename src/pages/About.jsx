@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DEF_CONTENT } from '../data/catalog.js'
+import { CONTENT, SHOP } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
 import { telHref } from '../lib/format.js'
-import { get, set, EMPTY_LIST } from '../lib/store.js'
+import { api } from '../lib/api.js'
 import { toast } from '../lib/toast.js'
 import WhatsAppIcon from '../components/WhatsAppIcon.jsx'
 import Icon from '../components/Icon.jsx'
@@ -14,12 +14,11 @@ const BLANK = { n: '', c: '', t: '' }
 const PROMISES = [
   ['No added colour', 'and no preservatives, ever.'],
   ['Small batches', 'from recipes tested in our home kitchen.'],
-  ['FSSAI licensed', 'licence 11226333000163.'],
 ]
 
 export default function About() {
   useTitle('About, Contact & FAQ')
-  const { about, contact, faq } = DEF_CONTENT
+  const { about, contact, faq } = CONTENT
   const [message, setMessage] = useState(BLANK)
   const [missing, setMissing] = useState('')
   const field = key => ({
@@ -27,16 +26,24 @@ export default function About() {
     'aria-invalid': missing === key || undefined,
     onChange: e => { setMessage({ ...message, [key]: e.target.value }); setMissing('') },
   })
-  const send = form => {
+  const [busy, setBusy] = useState(false)
+  const send = async form => {
     const empty = ['n', 't'].find(key => !message[key].trim())
     if (empty) {
       setMissing(empty)
       form.querySelector('#m-' + empty).focus()
       return toast(empty === 'n' ? 'Please type your name' : 'Please write your message')
     }
-    set('messages', [message, ...get('messages', EMPTY_LIST)])
-    setMessage(BLANK)
-    toast('Message sent ✓ We will get back to you soon')
+    setBusy(true)
+    try {
+      await api('/shop/contact', { method: 'POST', body: { name: message.n.trim(), contact: message.c.trim(), message: message.t.trim() } })
+      setMessage(BLANK)
+      toast('Message sent ✓ We will get back to you soon')
+    } catch (err) {
+      toast(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
   const whatsApp = `https://wa.me/${contact.whatsapp}`
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`
@@ -63,7 +70,7 @@ export default function About() {
           </div>
         </section>
         <ul className="ab-promises">
-          {PROMISES.map(([title, rest]) => <li key={title}><b>{title}</b><span>{rest}</span></li>)}
+          {[...PROMISES, ...(SHOP.fssai ? [['FSSAI licensed', `licence ${SHOP.fssai}.`]] : [])].map(([title, rest]) => <li key={title}><b>{title}</b><span>{rest}</span></li>)}
         </ul>
       </div>
 
@@ -111,7 +118,7 @@ export default function About() {
               </div>
               <label className="l" htmlFor="m-t">How can we help?</label>
               <textarea id="m-t" rows="5" {...field('t')} />
-              <button className="btn block">Send message</button>
+              <button className="btn block" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</button>
             </form>
           </div>
         </div>

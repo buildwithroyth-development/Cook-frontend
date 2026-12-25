@@ -4,11 +4,12 @@ import Icon from './Icon.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import WhatsAppIcon from './WhatsAppIcon.jsx'
 import ProductImage from './ProductImage.jsx'
-import { DEF_CONTENT, LOGO } from '../data/catalog.js'
+import { CONTENT, LOGO } from '../data/catalog.js'
 import { IMG } from '../lib/images.js'
 import { inr, telHref } from '../lib/format.js'
 import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { searchProducts } from '../lib/search.js'
+import { cartLines, prod } from '../lib/shop.js'
 import { toast } from '../lib/toast.js'
 
 const NAV = [
@@ -73,9 +74,11 @@ function useBump(value) {
 export default function Header() {
   const { pathname, hash } = useLocation()
   const user = useStored('user', null)
-  const count = useStored('cart', EMPTY_LIST).reduce((a, x) => a + x.q, 0)
-  const wished = useStored('wish', EMPTY_LIST).length
-  const { contact } = DEF_CONTENT
+  // only what the cart and wishlist pages will show: a saved item the shop no longer sells is not counted
+  useStored('cart', EMPTY_LIST)
+  const count = cartLines().reduce((a, x) => a + x.q, 0)
+  const wished = useStored('wish', EMPTY_LIST).filter(prod).length
+  const { contact } = CONTENT
   const badge = useBump(count)
   const [menu, setMenu] = useState(false)
   const account = user ? '/profile' : '/login'
@@ -89,7 +92,7 @@ export default function Header() {
     <>
       <div className="topbar">
         <div className="wrap">
-          {DEF_CONTENT.promoOn && <p>Use code <b>WELCOME10</b><span className="tb-long"> on your first order.</span></p>}
+          {CONTENT.promoOn && <p>{CONTENT.promo.split('**').map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>}
           <p className="call">Call to order: <a href={telHref(contact.phone)}>{contact.phone}</a></p>
         </div>
       </div>
@@ -102,7 +105,7 @@ export default function Header() {
           </Link>
           <SearchBox />
           <div className="icons">
-            <Link to={account} className="acct"><Icon name="user" /><span>{user ? user.name.split(' ')[0] : 'Login'}</span></Link>
+            <Link to={account} className="acct"><Icon name="user" /><span>{user ? (user.name || 'Account').split(' ')[0] : 'Login'}</span></Link>
             <Link to="/wishlist"><Icon name="heart" /><span>Wishlist</span><em>{wished || ''}</em></Link>
             <Link to="/cart"><Icon name="bag" /><span>Cart</span><em ref={badge}>{count || ''}</em></Link>
           </div>
