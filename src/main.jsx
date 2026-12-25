@@ -13,6 +13,8 @@ import './styles/theme.css'
 import './styles/header.css'
 import './styles/card.css'
 import './styles/footer.css'
+import './styles/about.css'
+import './styles/shop.css'
 
 for (const k of ['spice', 'grind', 'pour']) document.documentElement.style.setProperty('--img-' + k, `url("${IMG(`local/${k}.jpg`)}")`)
 
