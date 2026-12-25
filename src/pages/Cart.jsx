@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from '../components/ProductImage.jsx'
 import CouponForm from '../components/CouponForm.jsx'
+import Icon from '../components/Icon.jsx'
+import Steps from '../components/Steps.jsx'
 import { cart, totals, activeCoupons, applyCoupon } from '../lib/shop.js'
 import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
@@ -16,26 +18,39 @@ export default function Cart() {
   const [code, setCode] = useState(applied || '')
   const t = totals()
   const popular = [...PRODUCTS].sort((a, b) => b.sold - a.sold).slice(0, 4)
+  const items = t.L.reduce((n, x) => n + x.q, 0)
 
   return (
-    <div className="wrap">
-      <div className="page-h"><h1>Your cart</h1></div>
+    <div className="wrap cartpage">
+      <div className="cart-h">
+        <div>
+          <span className="kicker">Almost there</span>
+          <h1>Your cart</h1>
+          {t.L.length > 0 && <p className="count">{items} item{items === 1 ? '' : 's'} ready to order</p>}
+        </div>
+        {t.L.length > 0 && <Steps current={0} />}
+      </div>
       {!t.L.length ? (
         <>
-          <div className="empty" style={{ marginBottom: 30 }}><h3>Your cart is empty</h3><p>Add some tasty masalas and mixes.</p><Link className="btn" style={{ marginTop: 14 }} to="/shop?c=all">Start shopping</Link></div>
+          <div className="cart-empty">
+            <span className="ce-ic"><Icon name="basket" size={34} /></span>
+            <h2>Your cart is empty</h2>
+            <p>Add some tasty masalas and mixes, and they will wait for you here.</p>
+            <Link className="btn" to="/shop?c=all">Start shopping</Link>
+          </div>
           <div className="sec-h"><h2>Popular right now</h2><Link className="more" to="/shop?c=all">See all products</Link></div>
           <div className="grid" style={{ paddingBottom: 30 }}>{popular.map(p => <ProductCard key={p.id} product={p} />)}</div>
         </>
       ) : (
         <div className="two">
-          <div className="box">
+          <div className="cart-list">
             {t.L.map(x => (
               <div className="cartrow" key={x.id + ':' + x.v}>
                 <div className="th"><ProductImage product={x.p} /></div>
-                <div>
+                <div className="ci">
                   <Link to={`/product/${x.id}`}><b>{x.p.name}</b></Link>
-                  <div className="meta">{x.variant.w} · {inr(x.price)}</div>
-                  <button className="rm" onClick={() => cart.remove(x.id, x.v)}>Remove</button>
+                  <div className="meta">{x.variant.w} · {inr(x.price)} each</div>
+                  <button className="rm" onClick={() => cart.remove(x.id, x.v)}><Icon name="trash" size={16} /> Remove</button>
                 </div>
                 <div className="qty">
                   <button aria-label="Remove one" onClick={() => cart.set(x.id, x.v, x.q - 1)}>−</button>
@@ -45,8 +60,9 @@ export default function Cart() {
                 <b>{inr(x.price * x.q)}</b>
               </div>
             ))}
+            <Link className="back" to="/shop?c=all">← Continue shopping</Link>
           </div>
-          <div className="box sum">
+          <aside className="box sum">
             <h3>Order summary</h3>
             <label className="l">Have a coupon?</label>
             <CouponForm code={code} setCode={setCode} />
@@ -59,8 +75,8 @@ export default function Cart() {
             <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
             <p className="meta">Inclusive of GST</p>
             <Link className="btn block" style={{ marginTop: 14 }} to="/checkout">Proceed to checkout</Link>
-            <Link className="btn ghost block" style={{ marginTop: 10 }} to="/shop?c=all">Continue shopping</Link>
-          </div>
+            <p className="secure"><Icon name="lock" size={15} /> Safe and simple checkout</p>
+          </aside>
         </div>
       )}
     </div>
