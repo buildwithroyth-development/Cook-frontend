@@ -29,7 +29,7 @@ h3{letter-spacing:-.01em}
 /* banner: the accent words in turmeric italic, and a kolam border along the bottom */
 .hero h1 em,.hero h2 em{font-style:italic;font-weight:500;color:var(--gold)}
 
-.price,.bigprice,.pc-price b,.combo-price b{font-family:var(--sans);font-weight:800;font-variant-numeric:lining-nums tabular-nums}
+.price,.bigprice,.pc-price b,.combo-price b{font-family:var(--sans);font-weight:700;font-variant-numeric:lining-nums tabular-nums}
 
 .blk.tint,.tint{background:radial-gradient(circle,rgba(86,117,93,.11) 1.2px,transparent 1.6px) 0 0/22px 22px,var(--beige)}
 

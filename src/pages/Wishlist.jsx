@@ -1,4 +1,6 @@
+import { useContext } from 'react'
 import { Link } from 'react-router-dom'
+import { QuickViewContext } from '../components/quickViewContext.js'
 import ProductImage from '../components/ProductImage.jsx'
 import { cart, wish, prod } from '../lib/shop.js'
 import { useStored, EMPTY_LIST } from '../lib/store.js'
@@ -8,7 +10,8 @@ import useTitle from '../lib/useTitle.js'
 export default function Wishlist() {
   useTitle('Wishlist')
   const items = useStored('wish', EMPTY_LIST).map(prod).filter(Boolean)
-  const move = id => { if (cart.add(id)) wish.remove(id) }
+  const quickView = useContext(QuickViewContext)
+  const move = p => { if (p.variants.length > 1) quickView(p); else if (cart.add(p.id)) wish.remove(p.id) }
   return (
     <div className="wrap">
       <div className="page-h"><h1>My wishlist</h1><p style={{ color: 'var(--mute)' }}>Products you saved for later</p></div>
@@ -24,7 +27,7 @@ export default function Wishlist() {
                 <div className="pc-body">
                   <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
                   <p className="pc-price"><b>{inr(p.variants[0].p)}</b><span className="meta">{p.variants[0].w}</span></p>
-                  <button className="btn sm" onClick={() => move(p.id)}>Move to cart</button>
+                  <button className="btn sm" onClick={() => move(p)}>{p.variants.length > 1 ? 'Choose weight' : 'Move to cart'}</button>
                   <button className="rm" onClick={() => wish.remove(p.id)}>Remove</button>
                 </div>
               </article>

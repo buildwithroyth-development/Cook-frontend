@@ -9,6 +9,20 @@ import { useStored, EMPTY_LIST } from '../lib/store.js'
 import { inr } from '../lib/format.js'
 import { toast } from '../lib/toast.js'
 
+/* Several weights: never guess one. The pop-up asks which, and the card says what is already in the cart. */
+function PickWeight({ product: p }) {
+  const quickView = useContext(QuickViewContext)
+  useStored('cart', EMPTY_LIST)
+  const soldOut = p.variants.every((_, i) => stockOf(p, i) <= 0)
+  const have = p.variants.map((x, i) => [qtyInCart(p.id, i), x.w]).filter(([q]) => q)
+  return (
+    <span className="qc">
+      <button type="button" className="btn sm" disabled={soldOut} onClick={() => quickView(p)}>{soldOut ? 'Out of stock' : 'Choose weight'}</button>
+      {have.length > 0 && <small className="pc-have">In cart: {have.map(([q, w]) => `${q} × ${w}`).join(', ')}</small>}
+    </span>
+  )
+}
+
 function QtyControl({ product }) {
   useStored('cart', EMPTY_LIST)
   const q = qtyInCart(product.id), max = stockOf(product)
@@ -40,7 +54,8 @@ function HoverImage({ product: p }) {
 export default function ProductCard({ product: p }) {
   const quickView = useContext(QuickViewContext)
   const liked = useStored('wish', EMPTY_LIST).includes(p.id)
-  const v = p.variants[0], save = v.mrp ? v.mrp - v.p : 0, left = stockOf(p)
+  const v = p.variants[0], save = v.mrp ? v.mrp - v.p : 0
+  const multi = p.variants.length > 1, left = Math.max(...p.variants.map((_, i) => stockOf(p, i)))
   return (
     <article className="pc">
       <div className="pc-top">
@@ -57,8 +72,8 @@ export default function ProductCard({ product: p }) {
         <p className="pc-cat">{category(p.cat)?.name}</p>
         <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
         <p className="pc-rate">{p.reviews ? <><i aria-hidden="true"><Icon name="star" size={15} fill="currentColor" /></i> {p.rating.toFixed(1)} <small>({p.reviews} review{p.reviews > 1 ? 's' : ''})</small></> : <small>{p.offerTag || 'Freshly made'}</small>}</p>
-        <p className="pc-price"><b>{inr(v.p)}</b>{save > 0 && <><s>{inr(v.mrp)}</s><em>Save {inr(save)}</em></>}</p>
-        <QtyControl product={p} />
+        <p className="pc-price"><b>{inr(v.p)}</b><span className="pc-w">{v.w}</span>{save > 0 && <><s>{inr(v.mrp)}</s><em>Save {inr(save)}</em></>}</p>
+        {multi ? <PickWeight product={p} /> : <QtyControl product={p} />}
       </div>
     </article>
   )

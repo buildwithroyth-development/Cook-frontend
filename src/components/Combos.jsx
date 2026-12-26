@@ -26,7 +26,7 @@ export default function Combos() {
               ))}
             </div>
             <h3>{c.name}</h3>
-            <ul>{c.items.map(id => <li key={id}>{prod(id).name}</li>)}</ul>
+            <ul>{c.items.map(id => <li key={id}>{prod(id).name} <span className="combo-w">{prod(id).variants[0].w}</span></li>)}</ul>
             <div className="combo-price">
               <b>{inr(c.price)}</b>
               {was > c.price && <><s>{inr(was)}</s><em>Save {inr(was - c.price)}</em></>}

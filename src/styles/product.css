@@ -26,7 +26,7 @@
 
 .pd-buy{display:grid;gap:14px;padding:22px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:18px}
 .pd-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.pd-price .bigprice{font-size:2.2rem;line-height:1;color:var(--green2)}
+.pd-price .bigprice{font-size:1.7rem;line-height:1;color:var(--green2)}
 .pd-price s{color:var(--soft);font-size:1rem}
 .pd-price em{font-style:normal;font-size:.8rem;font-weight:800;color:var(--green);background:var(--tint);padding:4px 10px;border-radius:6px}
 .pd-price small{font-size:.8rem;color:var(--soft)}

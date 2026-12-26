@@ -2,6 +2,8 @@
    60% ivory, 30% pine green, 10% gold. Gold carries dark text; on pine a lighter gold is used. */
 :root{--gold-on-dark:#F7C948;--on-gold:#1E1704;--soft:#55635A;--mute:var(--soft)}
 html{font-size:18px}
+/* Playfair digits dip below the line by default, which reads as handwriting. Keep them level everywhere */
+body{font-variant-numeric:lining-nums}
 
 /* gold words on pine */
 .navl a:hover,.navl a.on,.hero h1 em,.hero h2 em,.craft .kicker,.cpn-off b,.ftr a:hover{color:var(--gold-on-dark)}
@@ -13,15 +15,13 @@ html{font-size:18px}
 /* one main action colour: pine. Gold is kept for the few things that must stand out. */
 .btn{min-height:52px;border-radius:12px}
 .btn.sm{min-height:46px;font-size:.92rem}
-.btn:not(.alt):not(.ghost):not(:disabled){background:var(--green2)}
-.btn:not(.alt):not(.ghost):not(:disabled):hover{background:#183423}
 .hero .btn:not(.ghost):not(.alt):not(:disabled){background:var(--gold);color:var(--on-gold)}
-.hero .btn:not(.ghost):not(.alt):not(:disabled):hover{background:var(--gold2)}
 
 /* nothing important is small */
 .meta,.pc-cat,.pc-rate,.pc-rate small,.pc-price s{font-size:.9rem}
-.pc-price em{font-size:.88rem}
-.pc-price b{font-size:1.5rem}
+.pc-price em{font-size:.8rem}
+.pc-price s{font-size:.82rem}
+.pc-price b{font-size:1.12rem}
 .pc{border-radius:14px}
 input,select,textarea{min-height:52px;border-color:#6F7F73}
 .hsearch input{min-height:0;align-self:stretch}
@@ -35,7 +35,7 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
 }
 @media(max-width:600px){
  html{font-size:17px}
- .pc-price b{font-size:1.3rem}
+ .pc-price b{font-size:1.08rem}
 }
 
 /* low stock: gold, not an alarming red */
@@ -48,16 +48,22 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
  .ftr small,.ftr .copy,.ftr .bot,.ftr .bot p{font-size:.8rem}
 }
 
-/* ===== buttons: pill shaped, lit from above, one soft shadow ===== */
-.btn{border-radius:999px;letter-spacing:.005em;transition:transform .16s var(--ease-out),box-shadow .2s ease,filter .15s ease,background-color .15s ease}
-.btn:active:not(:disabled){transform:scale(.97)}
+/* ===== buttons: flat colour and a soft shadow. Colour and lift ease in; a press sinks quickly ===== */
+.btn{border-radius:999px;letter-spacing:.005em;transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .25s var(--ease-out),translate .25s var(--ease-out),transform .22s var(--ease-out)}
+.btn:active:not(:disabled){transform:scale(.97);transition-duration:.2s,.2s,.2s,.1s,.1s,.1s}
 .btn:not(.alt):not(.ghost):not(:disabled),.hsearch button .ico{
- background:linear-gradient(180deg,#3E6B4A,#284F35);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px -10px rgba(24,52,35,.7)}
+ background:#2F5A3D;box-shadow:0 1px 2px rgba(24,52,35,.18),0 6px 16px -8px rgba(24,52,35,.45)}
 .btn.alt:not(:disabled),.hero .btn:not(.ghost):not(.alt):not(:disabled),.icons a.cart{
- background:linear-gradient(180deg,#FACB4E,#E9AC16);color:var(--on-gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -10px rgba(120,84,4,.65)}
+ background:#F5BB1C;color:var(--on-gold);box-shadow:0 1px 2px rgba(120,84,4,.16),0 6px 16px -8px rgba(120,84,4,.45)}
 .btn.ghost{border-width:1.5px}
 @media(hover:hover) and (pointer:fine){
- .btn:hover:not(:disabled),.icons a.cart:hover{filter:brightness(1.07)}
+ .btn:hover:not(:disabled){translate:0 -1px}
+ .btn:not(.alt):not(.ghost):hover:not(:disabled){background:#3A6C4A;box-shadow:0 2px 4px rgba(24,52,35,.14),0 12px 24px -10px rgba(24,52,35,.5)}
+ .btn.alt:hover:not(:disabled),.hero .btn:not(.ghost):not(.alt):hover:not(:disabled),.icons a.cart:hover{background:#FFC934;box-shadow:0 2px 4px rgba(120,84,4,.12),0 12px 24px -10px rgba(120,84,4,.5)}
+}
+@media(prefers-reduced-motion:reduce){
+ .btn{transition-property:background-color,color,border-color,box-shadow}
+ .btn:hover:not(:disabled),.btn:active:not(:disabled){translate:none;transform:none}
 }
 /* quantity: a calm pill with two round keys */
 .step{background:#fff;border:1.5px solid #C9BC9C;min-height:52px;padding:3px}
@@ -118,7 +124,11 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
 .hero.banner h1 em,.hero.banner h2 em{color:#8A5A00}
 .hero.banner .bn-eye{max-width:none;margin:0 0 14px;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .hero.banner .bn-eye{color:#3E6B4A}
-.hero.banner .btn:not(.ghost):not(.alt):not(:disabled){background:linear-gradient(180deg,#3E6B4A,#254A31);color:#fff}
+.hero.banner .btn:not(.ghost):not(.alt):not(:disabled){background:#2F5A3D;color:#fff}
+@media(hover:hover) and (pointer:fine){
+ .hero.banner .btn:not(.ghost):not(.alt):hover:not(:disabled){background:#3A6C4A}
+ .hero.banner .btn.ghost:hover{background:rgba(37,74,49,.08)}
+}
 .hero.banner .btn.ghost{background:transparent;color:#254A31;border:1.5px solid #254A31}
 .hero.banner :focus-visible{outline-color:#254A31}
 
@@ -166,3 +176,24 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
 
 /* ===== Sangeetha, on the homepage and the story page ===== */
 .ab-photos .ab-arch{object-position:50% 0}
+
+/* small headings and names use the plain font; the serif is only for large titles and the shop name */
+.pc h3,.filters h4,.cart-list .ci a b,.box h3,.sum h3,.combo .c h3,.ticket b,.steps h3,.craft h3,.promises b,.ab-promises b,.ab-form h3,.ftr h3,.pol h3,.menu-h b{font-family:var(--sans);font-weight:700;letter-spacing:0}
+.pc h3{font-size:1.02rem}
+
+/* the pack weight is always said out loud */
+.pc-price .pc-w{font-size:.9rem;font-weight:600;color:var(--soft)}
+.pc-have{display:block;margin-top:6px;text-align:center;font-size:.85rem;font-weight:700;color:var(--green2)}
+.qv-lbl{display:block;margin-bottom:8px}
+.combo-w{font-weight:700;color:var(--green2);white-space:nowrap}
+.qv-t p{overflow-wrap:anywhere}
+/* phones: weights and the add button must be in view without scrolling; the description is one tap away */
+@media(max-width:760px){
+ .qv-img,.qv-img img{max-height:150px;min-height:0}
+ .qv-t>p:not(.qv-st){display:none}
+ .qv-t{padding:14px 18px 18px;gap:8px}
+ .qv-sz{gap:8px}
+ .qv-sz button{flex:1;min-width:70px;align-items:center;padding:6px 4px}
+ .qv-buy{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+ .qv-buy .qv-add{flex:1 1 100%}
+}

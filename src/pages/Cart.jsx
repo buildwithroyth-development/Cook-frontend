@@ -66,12 +66,12 @@ export default function Cart() {
             <h3>Order summary</h3>
             <label className="l">Have a coupon?</label>
             <CouponForm code={code} setCode={setCode} />
-            <div className="chips">{activeCoupons().map(c => <button type="button" className="chip" key={c.code} onClick={() => { setCode(c.code); applyCoupon(c.code) }}>{c.code}</button>)}</div>
-            {t.note && <p className="demo">{t.note}</p>}
+            {!applied && <div className="chips">{activeCoupons().map(c => <button type="button" className="chip" key={c.code} onClick={() => { setCode(c.code); applyCoupon(c.code) }}>{c.code}</button>)}</div>}
             <div style={{ marginTop: 12 }}><span>Subtotal</span><span>{inr(t.sub)}</span></div>
             {t.combos.map(c => <div className="green" key={c.id}><span>{c.name}{c.q > 1 ? ` × ${c.q}` : ''} saving</span><span>− {inr(c.saving)}</span></div>)}
             {t.disc > 0 && <div className="green"><span>Coupon discount ({t.coupon})</span><span>− {inr(t.disc)}</span></div>}
             <div><span>Delivery</span><span>{t.ship ? inr(t.ship) : <span className="green">FREE</span>}</span></div>
+            {t.toFree > 0 && <p className="freeship">Add {inr(t.toFree)} more for free delivery</p>}
             <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
             <p className="meta">Inclusive of GST</p>
             <Link className="btn block" style={{ marginTop: 14 }} to="/checkout">Proceed to checkout</Link>

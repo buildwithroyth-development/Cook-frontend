@@ -144,9 +144,9 @@ export default function Checkout() {
           {t.combos.map(c => <div className="green" key={c.id}><span>{c.name}{c.q > 1 ? ` × ${c.q}` : ''} saving</span><span>− {inr(c.saving)}</span></div>)}
           {t.disc > 0 && <div className="green"><span>Coupon ({t.coupon})</span><span>− {inr(t.disc)}</span></div>}
           <div><span>Delivery</span><span>{t.ship ? inr(t.ship) : <span className="green">FREE</span>}</span></div>
+          {t.toFree > 0 && <p className="freeship">Add {inr(t.toFree)} more for free delivery</p>}
           <div className="tot"><span>Total</span><span>{inr(t.total)}</span></div>
           <CouponForm code={code} setCode={setCode} ghost />
-          {t.note && <p className="demo">{t.note}</p>}
           {failed && <p className="failed" role="alert">{failed}</p>}
           <button className="btn block place" type="submit" form="ck" disabled={busy}>{busy ? 'Placing your order…' : pay === 'COD' ? 'Place order' : `Pay ${inr(t.total)}`}</button>
           <p className="meta" style={{ marginTop: 8 }}>By placing the order you accept our <Link to="/policies#terms" style={{ textDecoration: 'underline' }}>terms</Link>. Prices and stock are confirmed when you place the order.</p>

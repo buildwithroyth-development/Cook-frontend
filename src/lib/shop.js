@@ -29,7 +29,7 @@ export const cart = {
     set('cart', have ? getCart().map(x => x.id === id && x.v === v ? { ...x, q: next } : x) : [...getCart(), { id, v, q: next }])
     const short = next < have + q ? `Only ${max} in stock` : ''
     if (quiet) toast(short || 'Added to cart ✓')
-    else added({ id, v, name: p.name, note: short })
+    else added({ id, v, name: p.name, w: p.variants[v].w, q: next - have, note: short })
     return true
   },
   set(id, v, q) {
@@ -73,6 +73,11 @@ export function applyCoupon(code) {
   return true
 }
 
+export function removeCoupon() {
+  del('coupon')
+  toast('Coupon removed')
+}
+
 /* The same rule as the API: every product of a combo in its standard pack earns the combo price,
    once per complete set; a pack counts towards one combo only, biggest saving first. */
 function comboSavings(lines) {
@@ -112,7 +117,9 @@ export function totals({ express = false } = {}) {
     else shipFree = true
   }
   const ship = sub === 0 ? 0 : (goods >= SHOP.freeDeliveryAbove || shipFree ? 0 : SHOP.deliveryFee) + (express ? SHOP.expressFee : 0)
-  return { L, sub, combos, comboDisc, goods, disc, ship, total: goods - disc + ship, coupon: note ? null : code, note }
+  // How much more to add before the delivery charge goes away; 0 when it is already free.
+  const toFree = sub > 0 && !shipFree ? Math.max(0, SHOP.freeDeliveryAbove - goods) : 0
+  return { L, sub, combos, comboDisc, goods, disc, ship, toFree, total: goods - disc + ship, coupon: note ? null : code, note }
 }
 
 /* An order line ({ pid, w, q }) back into a cart line, if the pack is still sold. */

@@ -6,7 +6,7 @@ import { cart, stockOf, category } from '../lib/shop.js'
 import { inr, stars } from '../lib/format.js'
 
 export default function QuickView({ product: p, onClose }) {
-  const [picked, setV] = useState(0)
+  const [picked, setV] = useState(() => Math.max(0, p.variants.findIndex((_, i) => stockOf(p, i) > 0)))
   const v = Math.min(picked, p.variants.length - 1)
   const [qty, setQty] = useState(1)
   const [on, setOn] = useState(false)
@@ -35,6 +35,7 @@ export default function QuickView({ product: p, onClose }) {
           <div className="stars">{p.reviews ? <>{stars(p.rating)} <span className="meta">{p.rating} · {p.reviews} review{p.reviews > 1 ? 's' : ''}</span></> : <span className="meta">No reviews yet</span>}</div>
           <div className="qv-p">{inr(x.p)}{x.mrp && <><s>{inr(x.mrp)}</s><em>Save {inr(x.mrp - x.p)}</em></>}</div>
           <p>{p.desc}</p>
+          {p.variants.length > 1 && <b className="qv-lbl">Choose weight</b>}
           <div className="qv-sz">
             {p.variants.map((y, i) => (
               <button type="button" key={y.w} className={i === v ? 'on' : ''} disabled={stockOf(p, i) <= 0} onClick={() => { setV(i); setQty(1) }}>{y.w}<b>{inr(y.p)}</b></button>
@@ -47,7 +48,7 @@ export default function QuickView({ product: p, onClose }) {
               <b>{q}</b>
               <button type="button" aria-label="Add one" onClick={() => setQty(q + 1)} disabled={q >= stock}>+</button>
             </span>
-            <button type="button" className="btn qv-add" disabled={stock <= 0} onClick={() => { cart.add(p.id, v, q); close() }}>Add {q} to cart · {inr(x.p * q)}</button>
+            <button type="button" className="btn qv-add" disabled={stock <= 0} onClick={() => { cart.add(p.id, v, q); close() }}>Add {q > 1 ? `${q} × ` : ''}{x.w} to cart · {inr(x.p * q)}</button>
           </div>
           <Link className="qv-more" to={`/product/${p.id}`} onClick={onClose}>See full details, ingredients and reviews</Link>
         </div>

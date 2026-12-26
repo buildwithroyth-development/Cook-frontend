@@ -20,7 +20,7 @@ function Sheet({ item, onClose }) {
         <p className="added-ok"><i><Icon name="check" size={20} /></i>Added to your cart</p>
         <div className="added-item">
           {product && <ProductImage product={product} />}
-          <div><h2 id="added-title">{item.name}</h2><p>Your cart: {count} item{count === 1 ? '' : 's'} · <b>{inr(goods)}</b></p></div>
+          <div><h2 id="added-title">{item.name}</h2>{item.w && <p><b>{item.q} × {item.w}</b></p>}<p>Your cart: {count} item{count === 1 ? '' : 's'} · <b>{inr(goods)}</b></p></div>
         </div>
         {item.note && <p className="added-note">{item.note}</p>}
         <button type="button" className="btn block" autoFocus onClick={() => { onClose(); navigate('/cart') }}>Go to cart<Icon name="arrow" size={20} /></button>
