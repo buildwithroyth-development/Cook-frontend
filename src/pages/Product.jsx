@@ -73,7 +73,7 @@ function Details({ p }) {
   const liked = useStored('wish', EMPTY_LIST).includes(p.id)
   useTitle(p.name)
 
-  const v = p.variants[vi], stock = stockOf(p, vi), low = stock <= 25, q = Math.min(qty, Math.max(1, stock))
+  const v = p.variants[vi], stock = stockOf(p, vi), low = stock <= 10, q = Math.min(qty, Math.max(1, stock))
   const cat = category(p.cat)
   const save = v.mrp ? (v.mrp - v.p) * q : 0
   const second = p.img2 ? IMG(p.img2) : ''
@@ -114,7 +114,7 @@ function Details({ p }) {
             </div>
             <p className="pd-lab">{p.variants.length > 1 ? 'Choose weight' : 'Pack'}</p>
             <div className="opts">{p.variants.map((x, i) => <button key={x.w} className={i === vi ? 'on' : ''} aria-pressed={i === vi} onClick={() => { setVi(i); setQty(1) }}><span>{x.w}</span><small>{inr(x.p)}</small></button>)}</div>
-            <p className={'pd-stock' + (stock <= 0 ? ' out' : low ? ' low' : '')}>{stock > 0 ? (low ? 'Only a few left' : 'In stock') : 'Out of stock'}</p>
+            <p className={'pd-stock' + (stock <= 0 ? ' out' : low ? ' low' : '')}>{stock > 0 ? (low ? `Only ${stock} left` : 'In stock') : 'Out of stock'}</p>
             <div className="actions">
               <div className="qty">
                 <button aria-label="Remove one" onClick={() => setQty(Math.max(1, q - 1))}>−</button>

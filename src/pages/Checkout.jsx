@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import CouponForm from '../components/CouponForm.jsx'
+import GoodToKnow from '../components/GoodToKnow.jsx'
 import EmailCodeForm from '../components/EmailCodeForm.jsx'
 import Field from '../components/Field.jsx'
 import Icon from '../components/Icon.jsx'
@@ -150,6 +151,7 @@ export default function Checkout() {
           {failed && <p className="failed" role="alert">{failed}</p>}
           <button className="btn block place" type="submit" form="ck" disabled={busy}>{busy ? 'Placing your order…' : pay === 'COD' ? 'Place order' : `Pay ${inr(t.total)}`}</button>
           <p className="meta" style={{ marginTop: 8 }}>By placing the order you accept our <Link to="/policies#terms" style={{ textDecoration: 'underline' }}>terms</Link>. Prices and stock are confirmed when you place the order.</p>
+          <GoodToKnow />
         </div>
       </div>
     </div>

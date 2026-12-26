@@ -38,10 +38,10 @@ export default function QuickView({ product: p, onClose }) {
           {p.variants.length > 1 && <b className="qv-lbl">Choose weight</b>}
           <div className="qv-sz">
             {p.variants.map((y, i) => (
-              <button type="button" key={y.w} className={i === v ? 'on' : ''} disabled={stockOf(p, i) <= 0} onClick={() => { setV(i); setQty(1) }}>{y.w}<b>{inr(y.p)}</b></button>
+              <button type="button" key={y.w} className={i === v ? 'on' : ''} disabled={stockOf(p, i) <= 0} onClick={() => { setV(i); setQty(1) }}>{y.w}<b>{inr(y.p)}</b>{stockOf(p, i) <= 10 && <small className="qv-short">{stockOf(p, i) ? `${stockOf(p, i)} left` : 'Sold out'}</small>}</button>
             ))}
           </div>
-          <p className="qv-st">{stock <= 0 ? 'Sold out in this size' : stock <= 10 ? `Only ${stock} left in this size` : 'In stock'}</p>
+          <p className={'qv-st' + (stock <= 10 ? ' low' : '')}>{stock <= 0 ? 'Sold out in this size' : stock <= 10 ? `Only ${stock} left in this size` : 'In stock'}</p>
           <div className="qv-buy">
             <span className="step">
               <button type="button" aria-label="Remove one" onClick={() => setQty(Math.max(1, q - 1))}>−</button>

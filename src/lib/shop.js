@@ -25,16 +25,16 @@ export const cart = {
     const p = prod(id)
     if (!p) return false
     const have = qtyInCart(id, v), max = stockOf(p, v), next = Math.min(max, have + q)
-    if (next <= have) { toast(max ? `Only ${max} in stock` : 'Out of stock'); return false }
+    if (next <= have) { toast(max ? `Only ${max} in stock` : 'Out of stock', 'bad'); return false }
     set('cart', have ? getCart().map(x => x.id === id && x.v === v ? { ...x, q: next } : x) : [...getCart(), { id, v, q: next }])
     const short = next < have + q ? `Only ${max} in stock` : ''
-    if (quiet) toast(short || 'Added to cart ✓')
+    if (quiet) toast(short || 'Added to cart ✓', short ? 'bad' : '')
     else added({ id, v, name: p.name, w: p.variants[v].w, q: next - have, note: short })
     return true
   },
   set(id, v, q) {
     const max = stockOf(prod(id), v)
-    if (q > max) { toast(`Only ${max} in stock`); return }
+    if (q > max) { toast(`Only ${max} in stock`, 'bad'); return }
     set('cart', getCart().map(x => x.id === id && x.v === v ? { ...x, q } : x).filter(x => x.q > 0))
   },
   remove(id, v) { set('cart', getCart().filter(x => !(x.id === id && x.v === v))) },
@@ -46,7 +46,7 @@ export const missingFromCombo = c => c.items.filter(id => !qtyInCart(id, 0))
 /* Adds what is missing to complete the combo. All of it or none: part of a combo would not get its price. */
 export const addCombo = combo => {
   const missing = missingFromCombo(combo)
-  if (missing.some(id => stockOf(prod(id), 0) < 1)) { toast('Sorry, part of this combo is out of stock'); return }
+  if (missing.some(id => stockOf(prod(id), 0) < 1)) { toast('Sorry, part of this combo is out of stock', 'bad'); return }
   missing.forEach(id => cart.add(id, 0, 1, { quiet: true }))
   added({ id: combo.items[0], v: 0, name: combo.name })
 }
@@ -67,7 +67,7 @@ export const activeCoupons = () => COUPONS
 
 export function applyCoupon(code) {
   const c = COUPONS.find(k => k.code === String(code || '').trim().toUpperCase())
-  if (!c) { toast('Invalid or expired coupon'); return false }
+  if (!c) { toast('Invalid or expired coupon', 'bad'); return false }
   set('coupon', c.code)
   toast(`Coupon ${c.code} applied${c.firstOrderOnly ? ' (first order only)' : ''}`)
   return true

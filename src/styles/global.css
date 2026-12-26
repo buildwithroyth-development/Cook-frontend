@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500..700;1,500..600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Lora:ital,wght@0,500..700;1,500..600&family=Playfair+Display:ital,wght@0,500..700;1,500..600&display=swap');
 /* Cook with Sangeetha — simple, large-text storefront (Amutham-style layout) */
 :root{color-scheme:light;
  --bg:#FFFFFF;--beige:#F5F0E4;--ink:#23302A;--soft:#55635A;--line:#E7E0CF;
@@ -194,6 +194,9 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .cpn-on span{font-size:1.1rem;font-weight:700;color:var(--green2)}
 .cpn-on.wait span{font-size:.95rem;color:#4a3a10}
 .cpn-on button{flex:none;min-height:44px;padding:0 16px;background:#fff;border:2px solid var(--line);border-radius:999px;font:inherit;font-weight:700;color:var(--red,#B3261E);cursor:pointer}
+.gtk{margin:12px 0;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;font-size:.85rem;line-height:1.45}
+.gtk b{display:block;margin-bottom:2px}
+.gtk ul{padding-left:18px;color:var(--soft)}
 .coupon{display:flex;gap:8px;margin:6px 0}
 .coupon input{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
@@ -204,6 +207,49 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .pay{max-width:520px;margin:34px auto 14px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.12)}
 .pay-h{background:var(--green2);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
 .pay-b{padding:24px}
+.conf{max-width:640px;padding-top:16px;padding-bottom:32px}
+.conf-h{text-align:center;margin-bottom:16px}
+.conf-tick{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#2F5A3D;color:#fff;box-shadow:0 0 0 6px #E4F0E3;transition:opacity .3s var(--ease-out),scale .3s var(--ease-out)}
+@starting-style{.conf-tick{opacity:0;scale:.9}}
+.conf-h h1{margin:14px 0 4px;font-size:1.8rem}
+.conf-h p{color:var(--soft);font-size:.92rem;overflow-wrap:anywhere}
+.conf-facts{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 12px}
+.conf-facts>div{padding:10px 14px}
+.conf-facts>div+div{border-left:1px solid var(--line)}
+.conf-facts dt{font-size:.78rem;color:var(--soft)}
+.conf-facts dd{margin:0;font-weight:700;font-size:.95rem}
+.conf-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 16px 10px;margin-bottom:12px}
+.conf-card ul{list-style:none;border-bottom:1px solid var(--line);margin-bottom:6px}
+.conf-card li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:8px 0;font-size:.95rem}
+.conf-card li small{display:block;color:var(--soft)}
+.conf-pic{width:44px;height:52px;border-radius:8px;overflow:hidden;background:var(--beige)}
+.conf-pic>*{width:100%;height:100%;object-fit:cover}
+.conf .sum{border-top:0;background:none}
+.conf .sum>div{padding:3px 0;font-size:.92rem}
+.conf .sum .tot{font-size:1.15rem;padding-top:8px}
+.conf-to{padding-block:12px}
+.conf-to h2{font-family:var(--sans);font-weight:700;font-size:.95rem;margin-bottom:2px}
+.conf-to p{font-size:.92rem;color:var(--soft);overflow-wrap:anywhere}
+.conf-to p b{color:var(--ink)}
+.conf-acts{display:flex;flex-wrap:wrap;gap:10px}
+.conf-acts .btn{flex:1 1 200px;min-height:48px}
+@media(max-width:520px){.conf-facts{grid-template-columns:1fr}.conf-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.conf-facts>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){@starting-style{.conf-tick{scale:1}}}
+.conf-h{position:relative;overflow:hidden;margin-bottom:0;padding:26px 20px 46px;border-radius:22px;background:#254A31;border-bottom:4px solid var(--gold);color:#FBF8F0}
+.conf-h h1{color:#fff}
+.conf-h p{color:#E3EBE1;position:relative}
+.conf-h .conf-tick{background:var(--gold);color:#1E1704;box-shadow:0 0 0 7px rgba(245,184,0,.22)}
+.conf-seed{position:absolute;width:120px;pointer-events:none}
+.conf-seed.l{left:-34px;top:-14px;rotate:-18deg}
+.conf-seed.r{right:-30px;bottom:-8px;rotate:14deg}
+.conf .conf-facts{position:relative;margin:-24px 14px 12px;box-shadow:0 14px 30px -20px rgba(24,52,35,.55)}
+.conf-facts .ico{color:#8A5A00;margin-bottom:4px}
+.conf-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#FFF6DC;border:1px solid #EFD98E;border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.conf-help p{font-size:.88rem;color:var(--soft)}
+.conf-help p b{display:block;font-size:.95rem;color:var(--ink)}
+.conf-help>div{display:flex;gap:8px}
+.conf-help a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--green2);color:var(--green2);font-weight:700;font-size:.9rem}
+@media(max-width:520px){.conf-seed{width:84px}.conf .conf-facts{margin-inline:10px}.conf-facts>div{justify-content:flex-start!important;align-items:center!important}.conf-facts dd{margin-left:auto}.conf-facts .ico{margin:0}}
 .ok{text-align:center;padding:40px 0 26px}
 .ok .big{font-size:3.4rem;margin-bottom:8px}
 .ok h1{margin-bottom:8px}
@@ -213,9 +259,32 @@ label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
 .addr{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 
 /* orders */
-.ord{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
-.ord-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.status{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:700;font-size:.8rem}
+.mo-page{min-height:560px}
+.myorders{max-width:560px;padding-top:18px;padding-bottom:30px}
+.mo-h{margin-bottom:14px}
+.mo-h h1{font-size:1.7rem}
+.mo-h p{color:var(--soft);font-size:.9rem}
+.ord{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden;transition:border-color .15s ease,box-shadow .2s ease}
+.ord[open]{border-color:#C9BD97;box-shadow:0 14px 30px -22px rgba(24,52,35,.45)}
+.ord summary{display:flex;align-items:center;gap:14px;padding:12px 14px;cursor:pointer;list-style:none}
+.ord summary::-webkit-details-marker{display:none}
+.ord summary>.ico{flex:none;margin-left:auto;color:var(--soft);transition:rotate .2s var(--ease-out)}
+.ord[open] summary>.ico{rotate:180deg}
+.ord-pic{flex:none;width:56px;height:68px;border-radius:10px;overflow:hidden;background:var(--beige)}
+.ord-pic>*{width:100%;height:100%;object-fit:cover}
+.ord-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.ord-t b{font-size:1rem;line-height:1.3}
+.ord-t em{font-style:normal;font-weight:600;color:var(--soft)}
+.ord-t small{font-size:.85rem;color:var(--soft);margin-bottom:3px}
+.ord-b{padding:10px 14px 12px;border-top:1px solid var(--line);background:#FDFBF4}
+.ord ul{list-style:none;font-size:.9rem}
+.ord li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.ord li span+span{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.ord-acts{display:flex;gap:8px;margin:10px 0 2px}
+.ord-acts .btn{flex:1;min-height:44px}
+.ord-b>a{display:flex;justify-content:center;align-items:center;min-height:44px;font-weight:700;font-size:.88rem;color:var(--green2);text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.ord summary>.ico{transition:none}}
+.status{display:inline-block;white-space:nowrap;padding:3px 12px;border-radius:999px;font-weight:700;font-size:.8rem}
 .st-Confirmed{background:#E3ECFF;color:#23489E}.st-Pending,.st-Packed{background:#FFF1CC;color:#7A5300}.st-Shipped{background:#DDF1FB;color:#0A5D88}.st-Delivered{background:var(--tint);color:var(--green2)}.st-Cancelled{background:#FBE1DE;color:var(--red)}
 
 /* offers & combos */

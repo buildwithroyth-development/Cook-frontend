@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductImage from '../components/ProductImage.jsx'
 import CouponForm from '../components/CouponForm.jsx'
+import GoodToKnow from '../components/GoodToKnow.jsx'
 import Icon from '../components/Icon.jsx'
 import Steps from '../components/Steps.jsx'
 import { cart, totals, activeCoupons, applyCoupon } from '../lib/shop.js'
@@ -76,6 +77,7 @@ export default function Cart() {
             <p className="meta">Inclusive of GST</p>
             <Link className="btn block" style={{ marginTop: 14 }} to="/checkout">Proceed to checkout</Link>
             <p className="secure"><Icon name="lock" size={15} /> Safe and simple checkout</p>
+            <GoodToKnow />
           </aside>
         </div>
       )}

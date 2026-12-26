@@ -1,7 +1,10 @@
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { downloadInvoice } from '../lib/invoice.js'
 import { statusClass } from '../lib/orders.js'
-import { cart, fromLine } from '../lib/shop.js'
+import { cart, fromLine, prod } from '../lib/shop.js'
+import ProductImage from '../components/ProductImage.jsx'
+import Icon from '../components/Icon.jsx'
+import Deco from '../components/Deco.jsx'
 import { useStored } from '../lib/store.js'
 import useApi from '../lib/useApi.js'
 import { inr } from '../lib/format.js'
@@ -26,26 +29,39 @@ export default function Orders() {
   }
 
   return (
-    <div className="wrap">
-      <div className="page-h"><h1>My orders</h1><p style={{ color: 'var(--mute)' }}>Track your orders, download invoices or reorder</p></div>
-      <div style={{ paddingBottom: 30 }}>
-        {loading && <p style={{ color: 'var(--mute)' }}>Loading your orders…</p>}
-        {error && <div className="empty"><h3>Could not load your orders</h3><p>{error}</p></div>}
-        {orders && !orders.length && <div className="empty"><h3>No orders yet</h3><p>Your orders will appear here after you place one.</p><Link className="btn" style={{ marginTop: 14 }} to="/shop?c=all">Start shopping</Link></div>}
-        {orders?.map(o => (
-          <div className="ord" key={o.id}>
-            <div className="ord-h">
-              <div><Link to={'/order-confirmation/' + o.id}><b>#{o.id}</b></Link> <span className="meta">· {niceDate(o.date)}</span></div>
-              <div><span className={statusClass(o.status)}>{o.statusLabel}</span> <b style={{ marginLeft: 10 }}>{inr(o.total)}</b></div>
+    <div className="has-dc mo-page">
+    <Deco set="order" />
+    <div className="wrap myorders">
+      <div className="mo-h"><h1>My orders</h1><p>Tap an order to see it</p></div>
+      {loading && <p className="meta">Loading your orders…</p>}
+      {error && <div className="empty"><h3>Could not load your orders</h3><p>{error}</p></div>}
+      {orders && !orders.length && <div className="empty"><h3>No orders yet</h3><p>Your orders will appear here after you place one.</p><Link className="btn" style={{ marginTop: 14 }} to="/shop?c=all">Start shopping</Link></div>}
+      {orders?.map(o => {
+        const pics = o.lines.map(l => prod(l.pid)).filter(Boolean)
+        const [first, ...rest] = o.lines
+        return (
+          <details className="ord" key={o.id}>
+            <summary>
+              <span className="ord-pic">{pics[0] && <ProductImage product={pics[0]} />}</span>
+              <span className="ord-t">
+                <b>{first?.product}{rest.length > 0 && <em> + {rest.length} more</em>}</b>
+                <small>{niceDate(o.date)} · {inr(o.total)}</small>
+                <span className={statusClass(o.status)}>{o.statusLabel}</span>
+              </span>
+              <Icon name="chevron" size={22} />
+            </summary>
+            <div className="ord-b">
+              <ul>{o.lines.map((l, i) => <li key={i}><span>{l.product}, {l.w} × {l.q}</span><span>{inr(l.price * l.q)}</span></li>)}</ul>
+              <div className="ord-acts">
+                <button className="btn sm" onClick={() => reorder(o)}>Order again</button>
+                <button className="btn sm ghost" onClick={() => downloadInvoice(o)}>Invoice</button>
+              </div>
+              <Link to={'/order-confirmation/' + o.id}>View details of order #{o.id}</Link>
             </div>
-            <p style={{ color: 'var(--mute)', fontSize: '.9rem' }}>{o.lines.map(l => `${l.product} (${l.w}) × ${l.q}`).join(', ')}</p>
-            <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-              <button className="btn sm ghost" onClick={() => downloadInvoice(o)}>Download invoice</button>
-              <button className="btn sm" onClick={() => reorder(o)}>Reorder</button>
-            </div>
-          </div>
-        ))}
-      </div>
+          </details>
+        )
+      })}
+    </div>
     </div>
   )
 }

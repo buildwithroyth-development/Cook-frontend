@@ -55,12 +55,17 @@ export default function ProductCard({ product: p }) {
   const quickView = useContext(QuickViewContext)
   const liked = useStored('wish', EMPTY_LIST).includes(p.id)
   const v = p.variants[0], save = v.mrp ? v.mrp - v.p : 0
-  const multi = p.variants.length > 1, left = Math.max(...p.variants.map((_, i) => stockOf(p, i)))
+  const multi = p.variants.length > 1
+  // the badge speaks for the scarcest weight, and names it when there is a choice
+  const stocks = p.variants.map((x, i) => ({ w: x.w, n: stockOf(p, i) }))
+  const low = stocks.reduce((a, b) => (b.n < a.n ? b : a))
+  const badge = stocks.every(s => s.n <= 0) ? 'Sold out' : low.n > 10 ? ''
+    : low.n <= 0 ? `${low.w} sold out` : `Only ${low.n} left${multi ? ` · ${low.w.replace(' ', '\u00a0')}` : ''}`
   return (
     <article className="pc">
       <div className="pc-top">
         <Link to={`/product/${p.id}`} className="pc-img"><ProductImage product={p} /><HoverImage product={p} /></Link>
-        {left <= 10 && <span className="pc-few">{left <= 0 ? 'Sold out' : `Only ${left} left`}</span>}
+        {badge && <span className="pc-few">{badge}</span>}
         <button type="button" className={'wish' + (liked ? ' on' : '')} onClick={() => wish.toggle(p.id)} title="Add to wishlist" aria-label={`Add ${p.name} to wishlist`} aria-pressed={liked}><Icon name="heart" size={20} /></button>
         <button type="button" className="pc-qv" onClick={() => quickView(p)} aria-label={`Quick view of ${p.name}`}>
           <Icon name="eye" size={16} />

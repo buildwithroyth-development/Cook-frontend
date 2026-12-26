@@ -38,8 +38,8 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
  .pc-price b{font-size:1.08rem}
 }
 
-/* low stock: gold, not an alarming red */
-.pc-few{background:var(--gold);color:var(--on-gold)}
+/* low stock: red, so it is noticed */
+.pc-few{background:#A8231A;color:#fff;max-width:calc(100% - 66px)}
 
 /* phones: the last of the very small print */
 @media(max-width:600px){
@@ -178,8 +178,12 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
 .ab-photos .ab-arch{object-position:50% 0}
 
 /* small headings and names use the plain font; the serif is only for large titles and the shop name */
-.pc h3,.filters h4,.cart-list .ci a b,.box h3,.sum h3,.combo .c h3,.ticket b,.steps h3,.craft h3,.promises b,.ab-promises b,.ab-form h3,.ftr h3,.pol h3,.menu-h b{font-family:var(--sans);font-weight:700;letter-spacing:0}
-.pc h3{font-size:1.02rem}
+.filters h4,.box h3,.sum h3,.combo .c h3,.ticket b,.steps h3,.craft h3,.promises b,.ab-promises b,.ab-form h3,.ftr h3,.pol h3,.menu-h b{font-family:var(--sans);font-weight:700;letter-spacing:0}
+/* product names carry the brand serif */
+.pc h3,.cart-list .ci a b{font-family:var(--serif);font-weight:600}
+.pc h3{font-size:1.1rem}
+/* the homepage banner headline keeps its own lettering */
+.hero h1,.hero h2,.hero h1 em,.hero h2 em{font-family:"Playfair Display",Georgia,serif}
 
 /* the pack weight is always said out loud */
 .pc-price .pc-w{font-size:.9rem;font-weight:600;color:var(--soft)}
@@ -197,3 +201,11 @@ input,select,textarea{min-height:52px;border-color:#6F7F73}
  .qv-buy{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
  .qv-buy .qv-add{flex:1 1 100%}
 }
+
+/* stock and messages: green when all is well, red when something is short or wrong */
+.qv-st,.pd-stock{display:flex;align-items:center;gap:8px;width:fit-content;padding:6px 14px;border-radius:999px;background:#E4F0E3;color:#1F5A30;font-size:.9rem;font-weight:700}
+.qv-st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.qv-st.low,.pd-stock.low,.pd-stock.out{background:#FBE6E3;color:#A8231A}
+.qv-sz button .qv-short{font-size:.75rem;font-weight:700;color:#A8231A}
+.added-note{color:#A8231A}
+.toast.bad{background:#A8231A}

@@ -1,6 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
 import ProductImage from '../components/ProductImage.jsx'
-import { DELIVERY_DAYS } from '../data/catalog.js'
+import Icon from '../components/Icon.jsx'
+import Deco from '../components/Deco.jsx'
+import GoodToKnow from '../components/GoodToKnow.jsx'
+import WhatsAppIcon from '../components/WhatsAppIcon.jsx'
+import { IMG } from '../lib/images.js'
+import { telHref } from '../lib/format.js'
+import { CONTENT, DELIVERY_DAYS } from '../data/catalog.js'
 import { PAY_LABEL, isPaid } from '../lib/orders.js'
 import { prod } from '../lib/shop.js'
 import { get } from '../lib/store.js'
@@ -9,7 +15,7 @@ import { inr } from '../lib/format.js'
 import useTitle from '../lib/useTitle.js'
 
 const eta = (date, express) => new Date(Date.parse(date + 'T00:00:00') + (express ? DELIVERY_DAYS.express : DELIVERY_DAYS.standard) * 864e5)
-  .toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+  .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function OrderConfirmation() {
   useTitle('Order confirmed')
@@ -25,42 +31,65 @@ export default function OrderConfirmation() {
   }
 
   return (
-    <div className="wrap">
-      <div className="ok">
-        <div className="big">✅</div>
-        <h1>Thank you! Your order is confirmed</h1>
-        <p>Order number <b>#{order.id}</b></p>
-        <p style={{ color: 'var(--mute)' }}>Expected delivery by <b>{eta(order.date, order.express)}</b> · {isPaid(order) ? `Paid by ${PAY_LABEL[order.pay] || order.pay}` : 'Pay cash on delivery'}</p>
-        <p style={{ color: 'var(--mute)' }}>📧 A confirmation has been emailed to <b>{order.email}</b>.</p>
+    <div className="has-dc">
+    <Deco set="order" />
+    <div className="wrap conf">
+      <div className="conf-h">
+        <img className="conf-seed l" src={IMG('local/seeds2.webp')} alt="" aria-hidden="true" />
+        <img className="conf-seed r" src={IMG('local/seeds1.webp')} alt="" aria-hidden="true" />
+        <span className="conf-tick"><Icon name="check" size={30} /></span>
+        <h1>Order confirmed</h1>
+        <p>Thank you, {order.name}. We have emailed the details to <b>{order.email}</b>.</p>
       </div>
-      <div className="two">
-        <div className="box">
-          <h3>Order summary</h3>
+
+      <dl className="conf-facts">
+        <div><Icon name="jar" size={20} /><dt>Order number</dt><dd>#{order.id}</dd></div>
+        <div><Icon name="calendar" size={20} /><dt>Expected by</dt><dd>{eta(order.date, order.express)}</dd></div>
+        <div><Icon name="wallet" size={20} /><dt>Payment</dt><dd>{isPaid(order) ? `Paid by ${PAY_LABEL[order.pay] || order.pay}` : 'Cash on delivery'}</dd></div>
+      </dl>
+
+      <section className="conf-card" aria-label="Items">
+        <ul>
           {order.lines.map(l => {
             const p = prod(l.pid)
             return (
-              <div className="cartrow" key={l.pid + ':' + l.w} style={{ gridTemplateColumns: '60px 1fr auto' }}>
-                <div className="th" style={{ width: 60, height: 60 }}>{p && <ProductImage product={p} />}</div>
-                <div><b>{l.product}</b><div className="meta">{l.w} × {l.q}</div></div>
+              <li key={l.pid + ':' + l.w}>
+                <span className="conf-pic">{p && <ProductImage product={p} />}</span>
+                <span><b>{l.product}</b><small>{l.w} × {l.q}</small></span>
                 <b>{inr(l.price * l.q)}</b>
-              </div>
+              </li>
             )
           })}
-          <div className="sum">
-            <div><span>Subtotal</span><span>{inr(order.sub)}</span></div>
-            {order.combos?.map(c => <div className="green" key={c.id}><span>{c.name}{c.q > 1 ? ` × ${c.q}` : ''} saving</span><span>− {inr(c.saving)}</span></div>)}
-            {order.disc > 0 && <div className="green"><span>Coupon {order.coupon}</span><span>− {inr(order.disc)}</span></div>}
-            <div><span>Delivery</span><span>{order.ship ? inr(order.ship) : <span className="green">FREE</span>}</span></div>
-            <div className="tot"><span>Total</span><span>{inr(order.total)}</span></div>
-          </div>
+        </ul>
+        <div className="sum">
+          <div><span>Subtotal</span><span>{inr(order.sub)}</span></div>
+          {order.combos?.map(c => <div className="green" key={c.id}><span>{c.name}{c.q > 1 ? ` × ${c.q}` : ''} saving</span><span>− {inr(c.saving)}</span></div>)}
+          {order.disc > 0 && <div className="green"><span>Coupon {order.coupon}</span><span>− {inr(order.disc)}</span></div>}
+          <div><span>Delivery</span><span>{order.ship ? inr(order.ship) : <span className="green">FREE</span>}</span></div>
+          <div className="tot"><span>Total</span><span>{inr(order.total)}</span></div>
         </div>
-        <div className="box">
-          <h3>Delivering to</h3>
-          <p><b>{order.name}</b><br />{order.addr}<br />+91 {order.phone}</p>
-          <Link className="btn block" style={{ marginTop: 16 }} to="/orders">View my orders</Link>
-          <Link className="btn ghost block" style={{ marginTop: 10 }} to="/shop?c=all">Continue shopping</Link>
+      </section>
+
+      <section className="conf-card conf-to">
+        <h2>Delivering to</h2>
+        <p><b>{order.name}</b> · +91 {order.phone}<br />{order.addr}</p>
+      </section>
+
+      <GoodToKnow />
+
+      <section className="conf-help" aria-label="Help with this order">
+        <p><b>Need help with this order?</b>We are a call or message away.</p>
+        <div>
+          <a href={telHref(CONTENT.contact.phone)}><Icon name="phone" size={18} /> Call</a>
+          <a href={`https://wa.me/${CONTENT.contact.whatsapp}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} /> WhatsApp</a>
         </div>
+      </section>
+
+      <div className="conf-acts">
+        <Link className="btn" to="/orders">View my orders</Link>
+        <Link className="btn ghost" to="/shop?c=all">Continue shopping</Link>
       </div>
+    </div>
     </div>
   )
 }
